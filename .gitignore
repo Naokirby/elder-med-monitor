@@ -1,0 +1,23 @@
+# Python 環境與暫存（用 requirements.txt 重新安裝）
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 啟動快取，會自動重建
+cache/
+
+# CLIP 權重 354 MB，超過 GitHub 單檔 100 MB 上限；YOLO-World 第一次執行時會自動下載
+weights/
+
+# 隱私：關鍵影格有人臉，通知紀錄是使用紀錄
+outputs/keyframes/
+outputs/notifications.jsonl
+
+# 測試輸出，內含電腦使用者名稱的路徑
+outputs/test_results.txt
+outputs/evaluation_console.txt
+
+# 金鑰
+.env
+*.key

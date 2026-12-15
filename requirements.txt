@@ -1,0 +1,16 @@
+# 核心（離線原型、模擬、測試）
+numpy
+pillow
+opencv-python
+chromadb
+pytest
+
+# 模組一：YOLO11n / YOLO-World / YOLO-Pose（CPU 版 torch 可用 --index-url https://download.pytorch.org/whl/cpu）
+ultralytics
+
+# 模組二：BGE-M3 文字嵌入（約 2.2 GB 權重，第一次執行時下載）
+sentence-transformers
+
+# 模組三（選用）：本地 Qwen3-VL-4B，需 GPU 較實際
+# transformers>=4.57
+# accelerate

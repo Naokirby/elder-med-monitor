@@ -1,0 +1,165 @@
+{
+  "_note": "課程專題用的示範知識庫，內容依常見藥物－食物交互作用整理，未經藥師審核；實際使用前請由藥師／醫師確認。",
+  "entries": [
+    {
+      "id": "KB001", "food": "柚子", "drug_class": "statin", "drugs": ["simvastatin", "lovastatin", "atorvastatin"],
+      "severity": "high",
+      "mechanism": "柚子、葡萄柚含呋喃香豆素，抑制腸道 CYP3A4 酵素",
+      "effect": "降血脂藥（他汀類）血中濃度上升，增加肌肉痠痛、橫紋肌溶解的風險",
+      "duration": "影響可持續 2–3 天",
+      "advice": "服用期間避免食用柚子、葡萄柚及其果汁"
+    },
+    {
+      "id": "KB002", "food": "柚子", "drug_class": "calcium_channel_blocker", "drugs": ["felodipine", "nifedipine"],
+      "severity": "high",
+      "mechanism": "柚子、葡萄柚抑制 CYP3A4，使降血壓藥代謝變慢",
+      "effect": "降血壓藥（鈣離子阻斷劑）作用過強，可能低血壓、頭暈、跌倒",
+      "duration": "影響可持續 2–3 天",
+      "advice": "服用期間避免食用柚子、葡萄柚"
+    },
+    {
+      "id": "KB003", "food": "柚子", "drug_class": "calcium_channel_blocker", "drugs": ["amlodipine"],
+      "severity": "medium",
+      "mechanism": "柚子、葡萄柚輕度抑制 amlodipine 代謝",
+      "effect": "血壓可能比平常低，偶有頭暈",
+      "duration": "影響可持續 1–2 天",
+      "advice": "避免大量食用；如需食用請先詢問藥師"
+    },
+    {
+      "id": "KB004", "food": "柚子", "drug_class": "immunosuppressant", "drugs": ["cyclosporine", "tacrolimus"],
+      "severity": "high",
+      "mechanism": "柚子、葡萄柚抑制 CYP3A4 與 P-gp",
+      "effect": "免疫抑制劑濃度升高，可能造成腎毒性",
+      "duration": "影響可持續 2–3 天",
+      "advice": "完全避免柚子、葡萄柚"
+    },
+    {
+      "id": "KB005", "food": "柳橙", "drug_class": "statin", "drugs": ["simvastatin", "lovastatin", "atorvastatin"],
+      "severity": "low",
+      "mechanism": "一般甜橙（柳橙）幾乎不含呋喃香豆素，與柚子不同",
+      "effect": "對他汀類藥物濃度沒有明顯影響",
+      "duration": "無",
+      "advice": "可正常食用；注意與柚子、酸橙區分"
+    },
+    {
+      "id": "KB006", "food": "菠菜", "drug_class": "anticoagulant_vka", "drugs": ["warfarin"],
+      "severity": "medium",
+      "mechanism": "深綠色蔬菜富含維生素 K，會拮抗抗凝血劑作用",
+      "effect": "短期大量攝取會讓抗凝血效果下降（INR 降低），增加血栓風險",
+      "duration": "與攝取量相關，持續數天",
+      "advice": "不必禁食，但每天攝取量要穩定，不要突然大量食用"
+    },
+    {
+      "id": "KB007", "food": "綠花椰菜", "drug_class": "anticoagulant_vka", "drugs": ["warfarin"],
+      "severity": "medium",
+      "mechanism": "綠花椰菜含維生素 K，拮抗抗凝血劑作用",
+      "effect": "大量攝取可能使抗凝血效果下降",
+      "duration": "與攝取量相關，持續數天",
+      "advice": "維持穩定攝取量即可"
+    },
+    {
+      "id": "KB008", "food": "蔓越莓", "drug_class": "anticoagulant_vka", "drugs": ["warfarin"],
+      "severity": "medium",
+      "mechanism": "大量蔓越莓汁可能影響抗凝血劑代謝",
+      "effect": "可能增加出血風險",
+      "duration": "飲用期間",
+      "advice": "避免大量飲用蔓越莓汁"
+    },
+    {
+      "id": "KB009", "food": "牛奶", "drug_class": "fluoroquinolone", "drugs": ["ciprofloxacin", "levofloxacin"],
+      "severity": "medium",
+      "mechanism": "牛奶中的鈣會與抗生素螯合",
+      "effect": "抗生素吸收下降、療效變差",
+      "duration": "同時服用時",
+      "advice": "抗生素與奶製品至少間隔 2 小時"
+    },
+    {
+      "id": "KB010", "food": "牛奶", "drug_class": "tetracycline", "drugs": ["tetracycline", "doxycycline"],
+      "severity": "medium",
+      "mechanism": "鈣離子與四環素類抗生素結合",
+      "effect": "抗生素吸收下降",
+      "duration": "同時服用時",
+      "advice": "與奶製品間隔 2–3 小時"
+    },
+    {
+      "id": "KB011", "food": "牛奶", "drug_class": "thyroid_hormone", "drugs": ["levothyroxine"],
+      "severity": "medium",
+      "mechanism": "鈣質干擾甲狀腺素吸收",
+      "effect": "甲狀腺素吸收變差，控制不穩",
+      "duration": "同時服用時",
+      "advice": "甲狀腺素空腹服用，與奶製品間隔 4 小時"
+    },
+    {
+      "id": "KB012", "food": "咖啡", "drug_class": "thyroid_hormone", "drugs": ["levothyroxine"],
+      "severity": "medium",
+      "mechanism": "咖啡降低甲狀腺素吸收",
+      "effect": "藥效下降",
+      "duration": "同時服用時",
+      "advice": "服藥後 30–60 分鐘再喝咖啡"
+    },
+    {
+      "id": "KB013", "food": "咖啡", "drug_class": "bisphosphonate", "drugs": ["alendronate"],
+      "severity": "medium",
+      "mechanism": "除白開水外的飲食都會大幅降低骨鬆藥吸收",
+      "effect": "骨質疏鬆藥幾乎無法吸收",
+      "duration": "服藥後 30 分鐘內",
+      "advice": "只用白開水吞服，30 分鐘後才可進食或喝咖啡"
+    },
+    {
+      "id": "KB014", "food": "起司", "drug_class": "maoi", "drugs": ["phenelzine", "selegiline"],
+      "severity": "high",
+      "mechanism": "陳年起司含大量酪胺，MAO 抑制劑使其無法分解",
+      "effect": "可能引起高血壓危象",
+      "duration": "服藥期間及停藥後 2 週",
+      "advice": "避免陳年起司、醃製肉品"
+    },
+    {
+      "id": "KB015", "food": "香蕉", "drug_class": "potassium_sparing_diuretic", "drugs": ["spironolactone"],
+      "severity": "medium",
+      "mechanism": "香蕉富含鉀，保鉀利尿劑會減少鉀排出",
+      "effect": "可能造成高血鉀",
+      "duration": "持續攝取時",
+      "advice": "避免一次大量食用高鉀食物"
+    },
+    {
+      "id": "KB016", "food": "香蕉", "drug_class": "ace_inhibitor", "drugs": ["enalapril", "lisinopril", "captopril"],
+      "severity": "low",
+      "mechanism": "ACE 抑制劑輕度升高血鉀",
+      "effect": "腎功能正常者一般適量食用無妨",
+      "duration": "持續攝取時",
+      "advice": "適量食用；腎功能不佳者請諮詢醫師"
+    },
+    {
+      "id": "KB017", "food": "酒", "drug_class": "biguanide", "drugs": ["metformin"],
+      "severity": "medium",
+      "mechanism": "酒精與二甲雙胍併用增加乳酸中毒與低血糖風險",
+      "effect": "可能低血糖、乳酸中毒",
+      "duration": "飲酒期間",
+      "advice": "避免飲酒，尤其空腹飲酒"
+    },
+    {
+      "id": "KB018", "food": "酒", "drug_class": "benzodiazepine", "drugs": ["lorazepam", "alprazolam", "diazepam"],
+      "severity": "high",
+      "mechanism": "酒精與鎮靜安眠藥相加抑制中樞神經",
+      "effect": "過度嗜睡、呼吸抑制、跌倒",
+      "duration": "飲酒期間",
+      "advice": "服藥期間禁止飲酒"
+    },
+    {
+      "id": "KB019", "food": "酒", "drug_class": "anticoagulant_vka", "drugs": ["warfarin"],
+      "severity": "medium",
+      "mechanism": "酒精影響抗凝血劑代謝",
+      "effect": "出血風險改變",
+      "duration": "飲酒期間",
+      "advice": "避免飲酒或維持少量穩定"
+    },
+    {
+      "id": "KB020", "food": "甘草", "drug_class": "cardiac_glycoside", "drugs": ["digoxin"],
+      "severity": "medium",
+      "mechanism": "甘草造成低血鉀，增加毛地黃毒性",
+      "effect": "可能心律不整",
+      "duration": "持續攝取時",
+      "advice": "避免甘草製品（含部分涼茶、蜜餞）"
+    }
+  ]
+}

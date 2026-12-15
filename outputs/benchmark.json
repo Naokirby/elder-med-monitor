@@ -1,0 +1,2311 @@
+{
+  "generated_at": "2026-12-14 19:04:03",
+  "scenarios_bge": {
+    "embedder": "bge-m3",
+    "rows": [
+      {
+        "scenario": "pomelo_statin",
+        "description": "服用降血脂藥的長者拿起柚子（規格書典型情境）",
+        "elder": "elder_001.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "high",
+        "risk": "high",
+        "evidence": [
+          "E1=KB001",
+          "E2=KB003",
+          "E3=KB005"
+        ],
+        "reason": "偵測到柚子，與長者的用藥「辛伐他汀 Simvastatin」有交互作用：降血脂藥（他汀類）血中濃度上升，增加肌肉痠痛、橫紋肌溶解的風險。建議：服用期間避免食用柚子、葡萄柚及其果汁",
+        "pass": true
+      },
+      {
+        "scenario": "pick_pill_pomelo_on_table",
+        "description": "長者拿藥盒，桌上有柚子",
+        "elder": "elder_001.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "high",
+        "risk": "high",
+        "evidence": [
+          "E1=KB001",
+          "E2=KB003",
+          "E3=KB005"
+        ],
+        "reason": "偵測到柚子，與長者的用藥「辛伐他汀 Simvastatin」有交互作用：降血脂藥（他汀類）血中濃度上升，增加肌肉痠痛、橫紋肌溶解的風險。建議：服用期間避免食用柚子、葡萄柚及其果汁",
+        "pass": true
+      },
+      {
+        "scenario": "orange_statin",
+        "description": "服用降血脂藥的長者拿柳橙（與柚子區分）",
+        "elder": "elder_001.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "low",
+        "risk": "low",
+        "evidence": [
+          "E1=KB005",
+          "E2=KB001",
+          "E3=KB003"
+        ],
+        "reason": "偵測到柳橙，與長者的用藥「辛伐他汀 Simvastatin」交互作用風險低：對他汀類藥物濃度沒有明顯影響。建議：可正常食用；注意與柚子、酸橙區分",
+        "pass": true
+      },
+      {
+        "scenario": "apple_no_evidence",
+        "description": "拿蘋果，知識庫無相關證據",
+        "elder": "elder_001.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "uncertain",
+        "risk": "uncertain",
+        "evidence": [
+          "E1=KB001",
+          "E2=KB003",
+          "E3=KB005"
+        ],
+        "reason": "有偵測到蘋果，但知識庫中沒有它與目前用藥的交互作用資料，系統無法判斷，不發出提醒；如有疑慮請詢問藥師。",
+        "pass": true
+      },
+      {
+        "scenario": "spinach_warfarin",
+        "description": "服用抗凝血劑的長者拿菠菜",
+        "elder": "elder_002.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "medium",
+        "risk": "medium",
+        "evidence": [
+          "E1=KB006",
+          "E2=KB007",
+          "E3=KB008"
+        ],
+        "reason": "偵測到菠菜，與長者的用藥「可化凝 Warfarin」有交互作用：短期大量攝取會讓抗凝血效果下降（INR 降低），增加血栓風險。建議：不必禁食，但每天攝取量要穩定，不要突然大量食用",
+        "pass": true
+      },
+      {
+        "scenario": "milk_levothyroxine",
+        "description": "服用甲狀腺素的長者拿牛奶",
+        "elder": "elder_002.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "medium",
+        "risk": "medium",
+        "evidence": [
+          "E1=KB011",
+          "E2=KB017",
+          "E3=KB019"
+        ],
+        "reason": "偵測到牛奶，與長者的用藥「昂特欣 Levothyroxine」有交互作用：甲狀腺素吸收變差，控制不穩。建議：甲狀腺素空腹服用，與奶製品間隔 4 小時",
+        "pass": true
+      },
+      {
+        "scenario": "wine_lorazepam",
+        "description": "服用安眠藥的長者拿酒",
+        "elder": "elder_003.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "high",
+        "risk": "high",
+        "evidence": [
+          "E1=KB018",
+          "E2=KB019",
+          "E3=KB017"
+        ],
+        "reason": "偵測到酒，與長者的用藥「安定文 Lorazepam」有交互作用：過度嗜睡、呼吸抑制、跌倒。建議：服藥期間禁止飲酒",
+        "pass": true
+      },
+      {
+        "scenario": "coffee_alendronate",
+        "description": "服用骨鬆藥的長者拿咖啡",
+        "elder": "elder_003.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "medium",
+        "risk": "medium",
+        "evidence": [
+          "E1=KB013",
+          "E2=KB018",
+          "E3=KB012"
+        ],
+        "reason": "偵測到咖啡，與長者的用藥「福善美 Alendronate」有交互作用：骨質疏鬆藥幾乎無法吸收。建議：只用白開水吞服，30 分鐘後才可進食或喝咖啡",
+        "pass": true
+      },
+      {
+        "scenario": "pomelo_no_interacting_med",
+        "description": "長者沒有服用會與柚子交互作用的藥",
+        "elder": "elder_003.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "uncertain",
+        "risk": "uncertain",
+        "evidence": [
+          "E1=KB001",
+          "E2=KB002",
+          "E3=KB004"
+        ],
+        "reason": "有偵測到柚子，但知識庫中沒有它與目前用藥的交互作用資料，系統無法判斷，不發出提醒；如有疑慮請詢問藥師。",
+        "pass": true
+      },
+      {
+        "scenario": "brief_pass",
+        "description": "手只短暫掠過柚子（少於 N 幀）→ 不應觸發",
+        "elder": "elder_001.json",
+        "frames": 18,
+        "expect_trigger": 0,
+        "triggered": 0,
+        "expect_risk": null,
+        "risk": null,
+        "evidence": [],
+        "reason": "",
+        "pass": true
+      },
+      {
+        "scenario": "flicker_contact",
+        "description": "手反覆短暫碰觸（每次 3 幀，中間離開）→ 不應觸發",
+        "elder": "elder_001.json",
+        "frames": 24,
+        "expect_trigger": 0,
+        "triggered": 0,
+        "expect_risk": null,
+        "risk": null,
+        "evidence": [],
+        "reason": "",
+        "pass": true
+      },
+      {
+        "scenario": "hand_far_away",
+        "description": "手一直在遠處 → 不應觸發",
+        "elder": "elder_001.json",
+        "frames": 30,
+        "expect_trigger": 0,
+        "triggered": 0,
+        "expect_risk": null,
+        "risk": null,
+        "evidence": [],
+        "reason": "",
+        "pass": true
+      },
+      {
+        "scenario": "pose_missing",
+        "description": "姿態偵測不到手腕 → 不應觸發",
+        "elder": "elder_001.json",
+        "frames": 30,
+        "expect_trigger": 0,
+        "triggered": 0,
+        "expect_risk": null,
+        "risk": null,
+        "evidence": [],
+        "reason": "",
+        "pass": true
+      },
+      {
+        "scenario": "long_hold_once",
+        "description": "長時間拿著柚子 → 只觸發一次（冷卻）",
+        "elder": "elder_001.json",
+        "frames": 74,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "high",
+        "risk": "high",
+        "evidence": [
+          "E1=KB001",
+          "E2=KB003",
+          "E3=KB005"
+        ],
+        "reason": "偵測到柚子，與長者的用藥「辛伐他汀 Simvastatin」有交互作用：降血脂藥（他汀類）血中濃度上升，增加肌肉痠痛、橫紋肌溶解的風險。建議：服用期間避免食用柚子、葡萄柚及其果汁",
+        "pass": true
+      }
+    ],
+    "metrics": {
+      "trigger_recall": 1.0,
+      "miss_rate": 0.0,
+      "false_triggers": 0,
+      "negatives_correct": "4/4",
+      "risk_accuracy": 1.0,
+      "risk_correct": "10/10",
+      "pass": "14/14"
+    },
+    "timing_ms": {
+      "rag": {
+        "n": 10,
+        "mean": 614.33,
+        "p50": 448.94,
+        "p95": 2094.36,
+        "min": 230.96,
+        "max": 2094.36
+      },
+      "reasoner": {
+        "n": 10,
+        "mean": 0.05,
+        "p50": 0.05,
+        "p95": 0.07,
+        "min": 0.04,
+        "max": 0.07
+      },
+      "pipeline_total": {
+        "n": 10,
+        "mean": 614.4,
+        "p50": 449.01,
+        "p95": 2094.45,
+        "min": 231.03,
+        "max": 2094.45
+      },
+      "trigger_rule_per_frame": {
+        "n": 14,
+        "mean": 0.02,
+        "p50": 0.02,
+        "p95": 0.03,
+        "min": 0.0,
+        "max": 0.03
+      }
+    }
+  },
+  "scenarios_hashing": {
+    "embedder": "hashing",
+    "rows": [
+      {
+        "scenario": "pomelo_statin",
+        "description": "服用降血脂藥的長者拿起柚子（規格書典型情境）",
+        "elder": "elder_001.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "high",
+        "risk": "high",
+        "evidence": [
+          "E1=KB001",
+          "E2=KB003",
+          "E3=KB005"
+        ],
+        "reason": "偵測到柚子，與長者的用藥「辛伐他汀 Simvastatin」有交互作用：降血脂藥（他汀類）血中濃度上升，增加肌肉痠痛、橫紋肌溶解的風險。建議：服用期間避免食用柚子、葡萄柚及其果汁",
+        "pass": true
+      },
+      {
+        "scenario": "pick_pill_pomelo_on_table",
+        "description": "長者拿藥盒，桌上有柚子",
+        "elder": "elder_001.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "high",
+        "risk": "high",
+        "evidence": [
+          "E1=KB001",
+          "E2=KB003",
+          "E3=KB005"
+        ],
+        "reason": "偵測到柚子，與長者的用藥「辛伐他汀 Simvastatin」有交互作用：降血脂藥（他汀類）血中濃度上升，增加肌肉痠痛、橫紋肌溶解的風險。建議：服用期間避免食用柚子、葡萄柚及其果汁",
+        "pass": true
+      },
+      {
+        "scenario": "orange_statin",
+        "description": "服用降血脂藥的長者拿柳橙（與柚子區分）",
+        "elder": "elder_001.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "low",
+        "risk": "low",
+        "evidence": [
+          "E1=KB005",
+          "E2=KB001",
+          "E3=KB003"
+        ],
+        "reason": "偵測到柳橙，與長者的用藥「辛伐他汀 Simvastatin」交互作用風險低：對他汀類藥物濃度沒有明顯影響。建議：可正常食用；注意與柚子、酸橙區分",
+        "pass": true
+      },
+      {
+        "scenario": "apple_no_evidence",
+        "description": "拿蘋果，知識庫無相關證據",
+        "elder": "elder_001.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "uncertain",
+        "risk": "uncertain",
+        "evidence": [
+          "E1=KB001",
+          "E2=KB003",
+          "E3=KB005"
+        ],
+        "reason": "有偵測到蘋果，但知識庫中沒有它與目前用藥的交互作用資料，系統無法判斷，不發出提醒；如有疑慮請詢問藥師。",
+        "pass": true
+      },
+      {
+        "scenario": "spinach_warfarin",
+        "description": "服用抗凝血劑的長者拿菠菜",
+        "elder": "elder_002.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "medium",
+        "risk": "medium",
+        "evidence": [
+          "E1=KB006",
+          "E2=KB012",
+          "E3=KB019"
+        ],
+        "reason": "偵測到菠菜，與長者的用藥「可化凝 Warfarin」有交互作用：短期大量攝取會讓抗凝血效果下降（INR 降低），增加血栓風險。建議：不必禁食，但每天攝取量要穩定，不要突然大量食用",
+        "pass": true
+      },
+      {
+        "scenario": "milk_levothyroxine",
+        "description": "服用甲狀腺素的長者拿牛奶",
+        "elder": "elder_002.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "medium",
+        "risk": "medium",
+        "evidence": [
+          "E1=KB011",
+          "E2=KB012",
+          "E3=KB019"
+        ],
+        "reason": "偵測到牛奶，與長者的用藥「昂特欣 Levothyroxine」有交互作用：甲狀腺素吸收變差，控制不穩。建議：甲狀腺素空腹服用，與奶製品間隔 4 小時",
+        "pass": true
+      },
+      {
+        "scenario": "wine_lorazepam",
+        "description": "服用安眠藥的長者拿酒",
+        "elder": "elder_003.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "high",
+        "risk": "high",
+        "evidence": [
+          "E1=KB018",
+          "E2=KB013",
+          "E3=KB019"
+        ],
+        "reason": "偵測到酒，與長者的用藥「安定文 Lorazepam」有交互作用：過度嗜睡、呼吸抑制、跌倒。建議：服藥期間禁止飲酒",
+        "pass": true
+      },
+      {
+        "scenario": "coffee_alendronate",
+        "description": "服用骨鬆藥的長者拿咖啡",
+        "elder": "elder_003.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "medium",
+        "risk": "medium",
+        "evidence": [
+          "E1=KB013",
+          "E2=KB018",
+          "E3=KB012"
+        ],
+        "reason": "偵測到咖啡，與長者的用藥「福善美 Alendronate」有交互作用：骨質疏鬆藥幾乎無法吸收。建議：只用白開水吞服，30 分鐘後才可進食或喝咖啡",
+        "pass": true
+      },
+      {
+        "scenario": "pomelo_no_interacting_med",
+        "description": "長者沒有服用會與柚子交互作用的藥",
+        "elder": "elder_003.json",
+        "frames": 26,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "uncertain",
+        "risk": "uncertain",
+        "evidence": [
+          "E1=KB018",
+          "E2=KB002",
+          "E3=KB004"
+        ],
+        "reason": "有偵測到柚子，但知識庫中沒有它與目前用藥的交互作用資料，系統無法判斷，不發出提醒；如有疑慮請詢問藥師。",
+        "pass": true
+      },
+      {
+        "scenario": "brief_pass",
+        "description": "手只短暫掠過柚子（少於 N 幀）→ 不應觸發",
+        "elder": "elder_001.json",
+        "frames": 18,
+        "expect_trigger": 0,
+        "triggered": 0,
+        "expect_risk": null,
+        "risk": null,
+        "evidence": [],
+        "reason": "",
+        "pass": true
+      },
+      {
+        "scenario": "flicker_contact",
+        "description": "手反覆短暫碰觸（每次 3 幀，中間離開）→ 不應觸發",
+        "elder": "elder_001.json",
+        "frames": 24,
+        "expect_trigger": 0,
+        "triggered": 0,
+        "expect_risk": null,
+        "risk": null,
+        "evidence": [],
+        "reason": "",
+        "pass": true
+      },
+      {
+        "scenario": "hand_far_away",
+        "description": "手一直在遠處 → 不應觸發",
+        "elder": "elder_001.json",
+        "frames": 30,
+        "expect_trigger": 0,
+        "triggered": 0,
+        "expect_risk": null,
+        "risk": null,
+        "evidence": [],
+        "reason": "",
+        "pass": true
+      },
+      {
+        "scenario": "pose_missing",
+        "description": "姿態偵測不到手腕 → 不應觸發",
+        "elder": "elder_001.json",
+        "frames": 30,
+        "expect_trigger": 0,
+        "triggered": 0,
+        "expect_risk": null,
+        "risk": null,
+        "evidence": [],
+        "reason": "",
+        "pass": true
+      },
+      {
+        "scenario": "long_hold_once",
+        "description": "長時間拿著柚子 → 只觸發一次（冷卻）",
+        "elder": "elder_001.json",
+        "frames": 74,
+        "expect_trigger": 1,
+        "triggered": 1,
+        "expect_risk": "high",
+        "risk": "high",
+        "evidence": [
+          "E1=KB001",
+          "E2=KB003",
+          "E3=KB005"
+        ],
+        "reason": "偵測到柚子，與長者的用藥「辛伐他汀 Simvastatin」有交互作用：降血脂藥（他汀類）血中濃度上升，增加肌肉痠痛、橫紋肌溶解的風險。建議：服用期間避免食用柚子、葡萄柚及其果汁",
+        "pass": true
+      }
+    ],
+    "metrics": {
+      "trigger_recall": 1.0,
+      "miss_rate": 0.0,
+      "false_triggers": 0,
+      "negatives_correct": "4/4",
+      "risk_accuracy": 1.0,
+      "risk_correct": "10/10",
+      "pass": "14/14"
+    },
+    "timing_ms": {
+      "rag": {
+        "n": 10,
+        "mean": 6.38,
+        "p50": 6.62,
+        "p95": 9.51,
+        "min": 4.11,
+        "max": 9.51
+      },
+      "reasoner": {
+        "n": 10,
+        "mean": 0.03,
+        "p50": 0.03,
+        "p95": 0.03,
+        "min": 0.03,
+        "max": 0.03
+      },
+      "pipeline_total": {
+        "n": 10,
+        "mean": 6.42,
+        "p50": 6.65,
+        "p95": 9.55,
+        "min": 4.14,
+        "max": 9.55
+      },
+      "trigger_rule_per_frame": {
+        "n": 14,
+        "mean": 0.01,
+        "p50": 0.01,
+        "p95": 0.02,
+        "min": 0.0,
+        "max": 0.02
+      }
+    }
+  },
+  "kb_matrix": {
+    "bge-m3": {
+      "rows": [
+        {
+          "elder": "elder_001",
+          "food": "柚子",
+          "expected": "high",
+          "got": "high",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": true,
+          "cited": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "elder": "elder_001",
+          "food": "柳橙",
+          "expected": "low",
+          "got": "low",
+          "level_ok": true,
+          "e1": "KB005",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_001",
+          "food": "菠菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "綠花椰菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "蔓越莓",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "牛奶",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "咖啡",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "起司",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB014",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "香蕉",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "酒",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "甘草",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "蘋果",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "三明治",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "柚子",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "柳橙",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB008",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "菠菜",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB006",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "綠花椰菜",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB007",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "蔓越莓",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB008",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "牛奶",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB011",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "咖啡",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB012",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "起司",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB011",
+          "e1_ok": null,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "香蕉",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB015",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "酒",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB019",
+          "e1_ok": true,
+          "cited": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "甘草",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB020",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "蘋果",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB008",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "三明治",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB017",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "柚子",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "柳橙",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "菠菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "綠花椰菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "蔓越莓",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "牛奶",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "咖啡",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB013",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_003",
+          "food": "起司",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB014",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "香蕉",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "酒",
+          "expected": "high",
+          "got": "high",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_003",
+          "food": "甘草",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "蘋果",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "三明治",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "柚子",
+          "expected": "high",
+          "got": "high",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "柳橙",
+          "expected": "low",
+          "got": "low",
+          "level_ok": true,
+          "e1": "KB005",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "菠菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "綠花椰菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "蔓越莓",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "牛奶",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB011",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "咖啡",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB012",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "起司",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB011",
+          "e1_ok": null,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "香蕉",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB015",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "酒",
+          "expected": "high",
+          "got": "high",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "甘草",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "蘋果",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "三明治",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        }
+      ],
+      "metrics": {
+        "cases": 52,
+        "level_accuracy": 1.0,
+        "positives": 16,
+        "positives_correct": 16,
+        "negatives": 36,
+        "negatives_correct": 36,
+        "e1_top1_accuracy": 1.0,
+        "false_alerts": 0
+      },
+      "timing_ms": {
+        "n": 52,
+        "mean": 389.22,
+        "p50": 317.02,
+        "p95": 739.6,
+        "min": 212.79,
+        "max": 764.84
+      }
+    },
+    "hashing": {
+      "rows": [
+        {
+          "elder": "elder_001",
+          "food": "柚子",
+          "expected": "high",
+          "got": "high",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": true,
+          "cited": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "elder": "elder_001",
+          "food": "柳橙",
+          "expected": "low",
+          "got": "low",
+          "level_ok": true,
+          "e1": "KB005",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_001",
+          "food": "菠菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "綠花椰菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "蔓越莓",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "牛奶",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "咖啡",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "起司",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "香蕉",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "酒",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "甘草",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "蘋果",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_001",
+          "food": "三明治",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "柚子",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB004",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "柳橙",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB012",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "菠菜",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB006",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "綠花椰菜",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB007",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "蔓越莓",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB008",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "牛奶",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB011",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "咖啡",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB012",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "起司",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB011",
+          "e1_ok": null,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "香蕉",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB012",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "酒",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB019",
+          "e1_ok": true,
+          "cited": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "elder": "elder_002",
+          "food": "甘草",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB012",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "蘋果",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB012",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_002",
+          "food": "三明治",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB012",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "柚子",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "柳橙",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "菠菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "綠花椰菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "蔓越莓",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "牛奶",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "咖啡",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB013",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_003",
+          "food": "起司",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "香蕉",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "酒",
+          "expected": "high",
+          "got": "high",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_003",
+          "food": "甘草",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "蘋果",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_003",
+          "food": "三明治",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "柚子",
+          "expected": "high",
+          "got": "high",
+          "level_ok": true,
+          "e1": "KB001",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "柳橙",
+          "expected": "low",
+          "got": "low",
+          "level_ok": true,
+          "e1": "KB005",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "菠菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "綠花椰菜",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "蔓越莓",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "牛奶",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB011",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "咖啡",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB012",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "起司",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB011",
+          "e1_ok": null,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "香蕉",
+          "expected": "medium",
+          "got": "medium",
+          "level_ok": true,
+          "e1": "KB015",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "酒",
+          "expected": "high",
+          "got": "high",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": true,
+          "cited": [
+            "E1"
+          ]
+        },
+        {
+          "elder": "elder_demo",
+          "food": "甘草",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "蘋果",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        },
+        {
+          "elder": "elder_demo",
+          "food": "三明治",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "level_ok": true,
+          "e1": "KB018",
+          "e1_ok": null,
+          "cited": []
+        }
+      ],
+      "metrics": {
+        "cases": 52,
+        "level_accuracy": 1.0,
+        "positives": 16,
+        "positives_correct": 16,
+        "negatives": 36,
+        "negatives_correct": 36,
+        "e1_top1_accuracy": 1.0,
+        "false_alerts": 0
+      },
+      "timing_ms": {
+        "n": 52,
+        "mean": 7.66,
+        "p50": 6.6,
+        "p95": 14.22,
+        "min": 3.02,
+        "max": 19.62
+      }
+    }
+  },
+  "synonyms": {
+    "bge-m3": {
+      "rows": [
+        {
+          "elder": "elder_001",
+          "input": "葡萄柚",
+          "canonical": "柚子",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 柚子"
+        },
+        {
+          "elder": "elder_001",
+          "input": "文旦",
+          "canonical": "柚子",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 柚子"
+        },
+        {
+          "elder": "elder_001",
+          "input": "柚子汁",
+          "canonical": "柚子",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 柚子"
+        },
+        {
+          "elder": "elder_001",
+          "input": "柳丁",
+          "canonical": "柳橙",
+          "expected": "low",
+          "got": "low",
+          "ok": true,
+          "note": "同義詞 → 柳橙"
+        },
+        {
+          "elder": "elder_001",
+          "input": "橘子",
+          "canonical": "橘子",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "ok": true,
+          "note": "只是外觀相似（柚子／柳橙），規則推理不下結論"
+        },
+        {
+          "elder": "elder_002",
+          "input": "鮮奶",
+          "canonical": "牛奶",
+          "expected": "medium",
+          "got": "medium",
+          "ok": true,
+          "note": "同義詞 → 牛奶（甲狀腺素）"
+        },
+        {
+          "elder": "elder_002",
+          "input": "優格",
+          "canonical": "牛奶",
+          "expected": "medium",
+          "got": "medium",
+          "ok": true,
+          "note": "同義詞 → 牛奶"
+        },
+        {
+          "elder": "elder_002",
+          "input": "青花菜",
+          "canonical": "綠花椰菜",
+          "expected": "medium",
+          "got": "medium",
+          "ok": true,
+          "note": "同義詞 → 綠花椰菜（Warfarin）"
+        },
+        {
+          "elder": "elder_002",
+          "input": "蔓越莓汁",
+          "canonical": "蔓越莓",
+          "expected": "medium",
+          "got": "medium",
+          "ok": true,
+          "note": "同義詞 → 蔓越莓（Warfarin）"
+        },
+        {
+          "elder": "elder_002",
+          "input": "杯裝飲品",
+          "canonical": "杯裝飲品",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "ok": true,
+          "note": "YOLO11n 的 cup，只能相似比對咖啡／牛奶"
+        },
+        {
+          "elder": "elder_003",
+          "input": "啤酒",
+          "canonical": "酒",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 酒（安眠藥）"
+        },
+        {
+          "elder": "elder_003",
+          "input": "紅酒",
+          "canonical": "酒",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 酒"
+        },
+        {
+          "elder": "elder_003",
+          "input": "高粱",
+          "canonical": "酒",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 酒"
+        },
+        {
+          "elder": "elder_003",
+          "input": "拿鐵",
+          "canonical": "咖啡",
+          "expected": "medium",
+          "got": "medium",
+          "ok": true,
+          "note": "同義詞 → 咖啡（骨鬆藥）"
+        }
+      ],
+      "accuracy": 1.0
+    },
+    "hashing": {
+      "rows": [
+        {
+          "elder": "elder_001",
+          "input": "葡萄柚",
+          "canonical": "柚子",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 柚子"
+        },
+        {
+          "elder": "elder_001",
+          "input": "文旦",
+          "canonical": "柚子",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 柚子"
+        },
+        {
+          "elder": "elder_001",
+          "input": "柚子汁",
+          "canonical": "柚子",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 柚子"
+        },
+        {
+          "elder": "elder_001",
+          "input": "柳丁",
+          "canonical": "柳橙",
+          "expected": "low",
+          "got": "low",
+          "ok": true,
+          "note": "同義詞 → 柳橙"
+        },
+        {
+          "elder": "elder_001",
+          "input": "橘子",
+          "canonical": "橘子",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "ok": true,
+          "note": "只是外觀相似（柚子／柳橙），規則推理不下結論"
+        },
+        {
+          "elder": "elder_002",
+          "input": "鮮奶",
+          "canonical": "牛奶",
+          "expected": "medium",
+          "got": "medium",
+          "ok": true,
+          "note": "同義詞 → 牛奶（甲狀腺素）"
+        },
+        {
+          "elder": "elder_002",
+          "input": "優格",
+          "canonical": "牛奶",
+          "expected": "medium",
+          "got": "medium",
+          "ok": true,
+          "note": "同義詞 → 牛奶"
+        },
+        {
+          "elder": "elder_002",
+          "input": "青花菜",
+          "canonical": "綠花椰菜",
+          "expected": "medium",
+          "got": "medium",
+          "ok": true,
+          "note": "同義詞 → 綠花椰菜（Warfarin）"
+        },
+        {
+          "elder": "elder_002",
+          "input": "蔓越莓汁",
+          "canonical": "蔓越莓",
+          "expected": "medium",
+          "got": "medium",
+          "ok": true,
+          "note": "同義詞 → 蔓越莓（Warfarin）"
+        },
+        {
+          "elder": "elder_002",
+          "input": "杯裝飲品",
+          "canonical": "杯裝飲品",
+          "expected": "uncertain",
+          "got": "uncertain",
+          "ok": true,
+          "note": "YOLO11n 的 cup，只能相似比對咖啡／牛奶"
+        },
+        {
+          "elder": "elder_003",
+          "input": "啤酒",
+          "canonical": "酒",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 酒（安眠藥）"
+        },
+        {
+          "elder": "elder_003",
+          "input": "紅酒",
+          "canonical": "酒",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 酒"
+        },
+        {
+          "elder": "elder_003",
+          "input": "高粱",
+          "canonical": "酒",
+          "expected": "high",
+          "got": "high",
+          "ok": true,
+          "note": "同義詞 → 酒"
+        },
+        {
+          "elder": "elder_003",
+          "input": "拿鐵",
+          "canonical": "咖啡",
+          "expected": "medium",
+          "got": "medium",
+          "ok": true,
+          "note": "同義詞 → 咖啡（骨鬆藥）"
+        }
+      ],
+      "accuracy": 1.0
+    }
+  },
+  "real_images": {
+    "yolo-world": {
+      "rows": [
+        {
+          "file": "DEMO_20261213_211400_264578_香蕉_f547.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿手機，螢幕上是香蕉圖片",
+          "detected": [
+            [
+              "香蕉",
+              0.6
+            ]
+          ],
+          "top": "香蕉",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 1,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_184045_732869_香蕉_f32.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手握香蕉，近距離",
+          "detected": [
+            [
+              "香蕉",
+              0.73
+            ]
+          ],
+          "top": "香蕉",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 1,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_184130_100301_香蕉_f242.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿香蕉",
+          "detected": [
+            [
+              "香蕉",
+              0.53
+            ]
+          ],
+          "top": "香蕉",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 0,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_184857_757903_香蕉_f16.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿香蕉",
+          "detected": [
+            [
+              "香蕉",
+              0.59
+            ]
+          ],
+          "top": "香蕉",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 1,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_184946_275815_香蕉_f245.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿香蕉（橫拿）",
+          "detected": [
+            [
+              "香蕉",
+              0.7
+            ]
+          ],
+          "top": "香蕉",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 1,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_184953_535359_酒_f281.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿香蕉（當時系統判為「酒」）",
+          "detected": [
+            [
+              "酒",
+              0.81
+            ]
+          ],
+          "top": "酒",
+          "hit": false,
+          "top_ok": false,
+          "wrong_labels": [
+            "酒"
+          ],
+          "wrists": 1,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_185822_419328_香蕉_f15.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿香蕉，手臂伸長",
+          "detected": [
+            [
+              "香蕉",
+              0.64
+            ]
+          ],
+          "top": "香蕉",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 2,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261213_210051_482942_綠花椰菜_f0.jpg",
+          "truth": "綠花椰菜",
+          "note": "網路照片；竹篩上的綠花椰菜，無人",
+          "detected": [
+            [
+              "綠花椰菜",
+              0.54
+            ],
+            [
+              "綠花椰菜",
+              0.44
+            ],
+            [
+              "綠花椰菜",
+              0.39
+            ],
+            [
+              "綠花椰菜",
+              0.35
+            ]
+          ],
+          "top": "綠花椰菜",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 0,
+          "size": "600x600"
+        }
+      ],
+      "recall": 0.875,
+      "top1": 0.875,
+      "with_wrong_label": 1,
+      "timing_ms": {
+        "detect": {
+          "n": 24,
+          "mean": 152.97,
+          "p50": 151.53,
+          "p95": 178.67,
+          "min": 125.81,
+          "max": 217.24
+        },
+        "pose": {
+          "n": 24,
+          "mean": 53.6,
+          "p50": 50.48,
+          "p95": 69.86,
+          "min": 46.08,
+          "max": 94.06
+        },
+        "per_frame": 206.6,
+        "fps_estimate": 4.8
+      }
+    },
+    "yolo11n": {
+      "rows": [
+        {
+          "file": "DEMO_20261213_211400_264578_香蕉_f547.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿手機，螢幕上是香蕉圖片",
+          "detected": [
+            [
+              "香蕉",
+              0.91
+            ]
+          ],
+          "top": "香蕉",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 1,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_184045_732869_香蕉_f32.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手握香蕉，近距離",
+          "detected": [
+            [
+              "香蕉",
+              0.37
+            ]
+          ],
+          "top": "香蕉",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 1,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_184130_100301_香蕉_f242.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿香蕉",
+          "detected": [],
+          "top": null,
+          "hit": false,
+          "top_ok": false,
+          "wrong_labels": [],
+          "wrists": 0,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_184857_757903_香蕉_f16.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿香蕉",
+          "detected": [
+            [
+              "香蕉",
+              0.43
+            ]
+          ],
+          "top": "香蕉",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 1,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_184946_275815_香蕉_f245.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿香蕉（橫拿）",
+          "detected": [],
+          "top": null,
+          "hit": false,
+          "top_ok": false,
+          "wrong_labels": [],
+          "wrists": 1,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_184953_535359_酒_f281.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿香蕉（當時系統判為「酒」）",
+          "detected": [],
+          "top": null,
+          "hit": false,
+          "top_ok": false,
+          "wrong_labels": [],
+          "wrists": 1,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261214_185822_419328_香蕉_f15.jpg",
+          "truth": "香蕉",
+          "note": "筆電鏡頭；手拿香蕉，手臂伸長",
+          "detected": [],
+          "top": null,
+          "hit": false,
+          "top_ok": false,
+          "wrong_labels": [],
+          "wrists": 2,
+          "size": "640x480"
+        },
+        {
+          "file": "E002_20261213_210051_482942_綠花椰菜_f0.jpg",
+          "truth": "綠花椰菜",
+          "note": "網路照片；竹篩上的綠花椰菜，無人",
+          "detected": [
+            [
+              "綠花椰菜",
+              0.84
+            ],
+            [
+              "綠花椰菜",
+              0.61
+            ],
+            [
+              "綠花椰菜",
+              0.49
+            ],
+            [
+              "綠花椰菜",
+              0.45
+            ]
+          ],
+          "top": "綠花椰菜",
+          "hit": true,
+          "top_ok": true,
+          "wrong_labels": [],
+          "wrists": 0,
+          "size": "600x600"
+        }
+      ],
+      "recall": 0.5,
+      "top1": 0.5,
+      "with_wrong_label": 0,
+      "timing_ms": {
+        "detect": {
+          "n": 24,
+          "mean": 48.91,
+          "p50": 45.68,
+          "p95": 66.14,
+          "min": 38.39,
+          "max": 67.5
+        },
+        "pose": {
+          "n": 24,
+          "mean": 58.86,
+          "p50": 60.79,
+          "p95": 73.07,
+          "min": 44.53,
+          "max": 77.93
+        },
+        "per_frame": 107.8,
+        "fps_estimate": 9.3
+      }
+    }
+  },
+  "startup": {
+    "runs_s": [
+      13.1,
+      13.6
+    ],
+    "bge_m3_load_s": 22.7
+  },
+  "elapsed_s": 119.6
+}

@@ -1,0 +1,13 @@
+{
+  "elder_id": "E002",
+  "name": "李阿公（合成資料）",
+  "age": 82,
+  "living_alone": false,
+  "conditions": ["心房顫動", "第二型糖尿病", "甲狀腺低下"],
+  "medications": [
+    {"name": "可化凝 Warfarin", "generic": "warfarin", "drug_class": "anticoagulant_vka", "dose": "2.5 mg", "schedule": "晚餐後 1 次"},
+    {"name": "二甲雙胍 Metformin", "generic": "metformin", "drug_class": "biguanide", "dose": "500 mg", "schedule": "早晚餐後"},
+    {"name": "昂特欣 Levothyroxine", "generic": "levothyroxine", "drug_class": "thyroid_hormone", "dose": "50 mcg", "schedule": "早餐前空腹"}
+  ],
+  "caregivers": [{"name": "李美華", "relation": "女兒", "channel": "console"}]
+}

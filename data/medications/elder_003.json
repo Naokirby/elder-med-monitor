@@ -1,0 +1,12 @@
+{
+  "elder_id": "E003",
+  "name": "陳奶奶（合成資料）",
+  "age": 75,
+  "living_alone": true,
+  "conditions": ["骨質疏鬆", "失眠"],
+  "medications": [
+    {"name": "福善美 Alendronate", "generic": "alendronate", "drug_class": "bisphosphonate", "dose": "70 mg", "schedule": "每週一次，早晨空腹"},
+    {"name": "安定文 Lorazepam", "generic": "lorazepam", "drug_class": "benzodiazepine", "dose": "0.5 mg", "schedule": "睡前"}
+  ],
+  "caregivers": [{"name": "陳志強", "relation": "兒子", "channel": "console"}]
+}

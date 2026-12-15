@@ -1,0 +1,14 @@
+{
+  "elder_id": "DEMO",
+  "name": "展示用長者（合成資料）",
+  "age": 80,
+  "living_alone": true,
+  "conditions": ["高血脂", "心衰竭", "甲狀腺低下", "失眠"],
+  "medications": [
+    {"name": "辛伐他汀 Simvastatin", "generic": "simvastatin", "drug_class": "statin", "dose": "20 mg", "schedule": "睡前"},
+    {"name": "安達通 Spironolactone", "generic": "spironolactone", "drug_class": "potassium_sparing_diuretic", "dose": "25 mg", "schedule": "早餐後"},
+    {"name": "昂特欣 Levothyroxine", "generic": "levothyroxine", "drug_class": "thyroid_hormone", "dose": "50 mcg", "schedule": "早餐前空腹"},
+    {"name": "安定文 Lorazepam", "generic": "lorazepam", "drug_class": "benzodiazepine", "dose": "0.5 mg", "schedule": "睡前"}
+  ],
+  "caregivers": [{"name": "家屬", "relation": "子女", "channel": "console"}]
+}

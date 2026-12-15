@@ -1,0 +1,12 @@
+{
+  "elder_id": "E001",
+  "name": "王阿嬤（合成資料）",
+  "age": 78,
+  "living_alone": true,
+  "conditions": ["高血脂", "高血壓"],
+  "medications": [
+    {"name": "辛伐他汀 Simvastatin", "generic": "simvastatin", "drug_class": "statin", "dose": "20 mg", "schedule": "睡前 1 次"},
+    {"name": "脈優 Amlodipine", "generic": "amlodipine", "drug_class": "calcium_channel_blocker", "dose": "5 mg", "schedule": "早餐後 1 次"}
+  ],
+  "caregivers": [{"name": "王小明", "relation": "兒子", "channel": "console"}]
+}

@@ -1,0 +1,140 @@
+{
+  "scenarios": [
+    {
+      "scenario": "pomelo_statin",
+      "description": "服用降血脂藥的長者拿起柚子（規格書典型情境）",
+      "expect_trigger": 1,
+      "triggered": 1,
+      "expect_risk": "high",
+      "risk": "high",
+      "pass": true
+    },
+    {
+      "scenario": "pick_pill_pomelo_on_table",
+      "description": "長者拿藥盒，桌上有柚子",
+      "expect_trigger": 1,
+      "triggered": 1,
+      "expect_risk": "high",
+      "risk": "high",
+      "pass": true
+    },
+    {
+      "scenario": "orange_statin",
+      "description": "服用降血脂藥的長者拿柳橙（與柚子區分）",
+      "expect_trigger": 1,
+      "triggered": 1,
+      "expect_risk": "low",
+      "risk": "low",
+      "pass": true
+    },
+    {
+      "scenario": "apple_no_evidence",
+      "description": "拿蘋果，知識庫無相關證據",
+      "expect_trigger": 1,
+      "triggered": 1,
+      "expect_risk": "uncertain",
+      "risk": "uncertain",
+      "pass": true
+    },
+    {
+      "scenario": "spinach_warfarin",
+      "description": "服用抗凝血劑的長者拿菠菜",
+      "expect_trigger": 1,
+      "triggered": 1,
+      "expect_risk": "medium",
+      "risk": "medium",
+      "pass": true
+    },
+    {
+      "scenario": "milk_levothyroxine",
+      "description": "服用甲狀腺素的長者拿牛奶",
+      "expect_trigger": 1,
+      "triggered": 1,
+      "expect_risk": "medium",
+      "risk": "medium",
+      "pass": true
+    },
+    {
+      "scenario": "wine_lorazepam",
+      "description": "服用安眠藥的長者拿酒",
+      "expect_trigger": 1,
+      "triggered": 1,
+      "expect_risk": "high",
+      "risk": "high",
+      "pass": true
+    },
+    {
+      "scenario": "coffee_alendronate",
+      "description": "服用骨鬆藥的長者拿咖啡",
+      "expect_trigger": 1,
+      "triggered": 1,
+      "expect_risk": "medium",
+      "risk": "medium",
+      "pass": true
+    },
+    {
+      "scenario": "pomelo_no_interacting_med",
+      "description": "長者沒有服用會與柚子交互作用的藥",
+      "expect_trigger": 1,
+      "triggered": 1,
+      "expect_risk": "uncertain",
+      "risk": "uncertain",
+      "pass": true
+    },
+    {
+      "scenario": "brief_pass",
+      "description": "手只短暫掠過柚子（少於 N 幀）→ 不應觸發",
+      "expect_trigger": 0,
+      "triggered": 0,
+      "expect_risk": null,
+      "risk": null,
+      "pass": true
+    },
+    {
+      "scenario": "flicker_contact",
+      "description": "手反覆短暫碰觸（每次 3 幀，中間離開）→ 不應觸發",
+      "expect_trigger": 0,
+      "triggered": 0,
+      "expect_risk": null,
+      "risk": null,
+      "pass": true
+    },
+    {
+      "scenario": "hand_far_away",
+      "description": "手一直在遠處 → 不應觸發",
+      "expect_trigger": 0,
+      "triggered": 0,
+      "expect_risk": null,
+      "risk": null,
+      "pass": true
+    },
+    {
+      "scenario": "pose_missing",
+      "description": "姿態偵測不到手腕 → 不應觸發",
+      "expect_trigger": 0,
+      "triggered": 0,
+      "expect_risk": null,
+      "risk": null,
+      "pass": true
+    },
+    {
+      "scenario": "long_hold_once",
+      "description": "長時間拿著柚子 → 只觸發一次（冷卻）",
+      "expect_trigger": 1,
+      "triggered": 1,
+      "expect_risk": "high",
+      "risk": "high",
+      "pass": true
+    }
+  ],
+  "metrics": {
+    "trigger_recall": 1.0,
+    "miss_rate": 0.0,
+    "false_triggers": 0,
+    "negative_scenarios_correct": "4/4",
+    "risk_accuracy": 1.0,
+    "mean_pipeline_latency_ms": 19.14,
+    "mean_edge_trigger_ms_per_frame": 0.0136,
+    "vlm_backend": "rule"
+  }
+}

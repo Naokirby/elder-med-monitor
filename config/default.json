@@ -1,0 +1,41 @@
+{
+  "trigger": {
+    "consecutive_frames": 5,
+    "distance_threshold": 0.12,
+    "min_wrist_conf": 0.3,
+    "min_det_conf": 0.35,
+    "cooldown_frames": 90
+  },
+  "detector": {
+    "backend": "yolo-world",
+    "device": "cpu"
+  },
+  "rag": {
+    "top_k": 5,
+    "embedder": "auto",
+    "store": "chroma",
+    "chroma_path": "cache/chroma"
+  },
+  "vlm": {
+    "backend": "rule",
+    "gemini_model": "gemini-2.5-flash",
+    "openai_model": "gpt-4o-mini",
+    "qwen_model": "Qwen/Qwen3-VL-4B-Instruct"
+  },
+  "notify": {
+    "channels": [
+      "console",
+      "jsonl"
+    ],
+    "webhook_url": "",
+    "notify_family_levels": [
+      "high",
+      "medium"
+    ],
+    "remind_elder_levels": [
+      "high",
+      "medium"
+    ]
+  },
+  "save_keyframes": true
+}
