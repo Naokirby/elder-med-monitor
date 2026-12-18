@@ -282,7 +282,7 @@ def badge(c: tk.Canvas, size: int, color: str, text: str, font, bg: str) -> None
 # ======================================================================
 class MonitorApp:
     def __init__(self, root, cfg: SystemConfig, meds: str, source: str = "0", speaker: Optional[Speaker] = None,
-                 mirror: bool = True, repeat_after_s: float = 15.0, max_repeats: int = 1):
+                 mirror: bool = True, repeat_after_s: float = 15.0, max_repeats: int = 1, med_dir: Path = MED_DIR):
         from tkinter import font as tkfont
 
         self.tk = tk
@@ -293,8 +293,10 @@ class MonitorApp:
         self.max_repeats = max_repeats
         self.source_name = source
         self.mirror = mirror
+        self.med_dir = Path(med_dir)
+        self.editor = None             # 開著的「新增／編輯長者」表單
 
-        self.profiles = list_profiles()
+        self.profiles = list_profiles(self.med_dir)
         meds_path = Path(meds).resolve()
         if not any(p.resolve() == meds_path for p, _ in self.profiles):
             self.profiles.append((meds_path, load_profile(meds_path)))
@@ -391,7 +393,11 @@ class MonitorApp:
                                       font=self.f["body"], style="Elder.TCombobox")
         self.elder_box.pack(side="right", padx=(4, 14))
         self.elder_box.bind("<<ComboboxSelected>>", self._on_select_elder)
-        tk.Label(head, text="目前長者", font=self.f["small"], bg=HEADER, fg="#99d5cf").pack(side="right")
+        PillButton(head, "＋ 新增", self.open_new_elder, self.f["small"], "#1f5f5a", "white", PRIMARY,
+                   parent_bg=HEADER, padx=12, pady=6).pack(side="right", padx=(0, 6))
+        PillButton(head, "✎ 編輯", self.open_edit_elder, self.f["small"], "#1f5f5a", "white", PRIMARY,
+                   parent_bg=HEADER, padx=12, pady=6).pack(side="right", padx=(0, 6))
+        tk.Label(head, text="目前長者", font=self.f["small"], bg=HEADER, fg="#99d5cf").pack(side="right", padx=(0, 6))
 
         # ---- 底部：狀態與設定（先放，避免被主體擠掉）
         foot = tk.Frame(r, bg=CARD, highlightthickness=1, highlightbackground=BORDER)
@@ -1019,14 +1025,47 @@ class MonitorApp:
         label = self.elder_var.get()
         for path, prof in self.profiles:
             if self._profile_label(path, prof) == label:
-                if path == self.profile_path:
+                if Path(path).resolve() == Path(self.profile_path).resolve():
                     return
                 self.select_elder(path)
                 return
 
+    # ---- 新增／編輯長者
+    def open_new_elder(self) -> None:
+        self._open_editor(None)
+
+    def open_edit_elder(self) -> None:
+        self._open_editor(self.profile)
+
+    def _open_editor(self, profile: Optional[ElderProfile]):
+        from .profile_editor import ProfileEditor
+
+        if self.editor is not None and self.editor.winfo_exists():
+            self.editor.lift()
+            return self.editor
+        self.editor = ProfileEditor(self.root, self.f, self._on_profile_saved, profile=profile,
+                                    path=self.profile_path if profile is not None else None, med_dir=self.med_dir)
+        return self.editor
+
+    def _on_profile_saved(self, path: Path, profile: ElderProfile) -> None:
+        """表單存檔後：更新選單；新增的長者直接切換過去，編輯目前長者則立即改用新資料。"""
+        path = Path(path).resolve()
+        self.profiles = list_profiles(self.med_dir)
+        if not any(p.resolve() == path for p, _ in self.profiles):
+            self.profiles.append((path, profile))
+        self.profiles = [(p, profile if p.resolve() == path else pr) for p, pr in self.profiles]
+        self.elder_box.config(values=[self._profile_label(p, pr) for p, pr in self.profiles])
+        if path == Path(self.profile_path).resolve():
+            self.profile_path, self.profile = path, profile   # 辨識執行緒會在下一幀改用新資料
+            self._show_profile()
+            self.tree.insert("", 0, values=(datetime.now().strftime("%H:%M:%S"), f"— 已更新 {profile.name} 的資料 —", ""),
+                             tags=("sep",))
+        else:
+            self.select_elder(path)
+
     def select_elder(self, path: Path) -> None:
-        path = Path(path)
-        prof = next((pr for p, pr in self.profiles if p == path), None) or load_profile(path)
+        path = Path(path).resolve()
+        prof = next((pr for p, pr in self.profiles if p.resolve() == path), None) or load_profile(path)
         self.profile_path, self.profile = path, prof  # 辨識執行緒會在下一幀換成這位長者
         self._show_profile()
         self.speaker.stop()

@@ -20,7 +20,7 @@
 | 圖形介面：每秒辨識次數（筆電鏡頭） | **4.0–4.1 次**；語意模型載入期間 2.8–3.6 次 | 同上 | 改版前 4.3–4.8 次（圖片來源） |
 | 手拿起到觸發 | 約 **1.0 秒**（模型單獨跑）；圖形介面中約 **1.2–1.3 秒** | 推算值 | N=5 ÷ 每秒辨識次數 |
 | 觸發後查詢與判斷 | 中位數 **317 ms**，p95 740 ms（BGE-M3） | 52 次 | 第一次查詢較慢，約 2.1 秒 |
-| 自動化測試 | **100 / 100 通過** | 100 個 | 2026-12-18 |
+| 自動化測試 | **110 / 110 通過** | 110 個 | 2026-12-18 |
 
 **怎麼解讀：**
 - **判斷邏輯可靠**：檢索 → 判斷 → 通知這條流程，在所有組合下都正確。不過「正確答案」也是由同一份知識庫推出來的，這驗證的是程式有沒有照知識庫判斷，**不代表醫學上正確**（知識庫尚未經藥師審核）。
@@ -404,7 +404,7 @@ python scripts/benchmark.py --skip-yolo     # 只跑合成情境、全組合、�
 python -m elder_med_monitor evaluate        # 只跑 14 個合成情境 → outputs/evaluation.json
 python scripts/gui_fps.py outputs/keyframes/<圖片>.jpg   # 第 5.4 節：圖形介面的畫面與辨識速度（約 80 秒，會開視窗）→ outputs/gui_fps.json
 python scripts/gui_fps.py 0 --out outputs/gui_fps_camera_run1.json   # 同上，改用鏡頭 0（量測中不要關視窗）
-python -m pytest                            # 100 個自動化測試
+python -m pytest                            # 110 個自動化測試
 ```
 
 - `scripts/benchmark.py` 量測時不發通知、不存影格，不會污染紀錄檔。
