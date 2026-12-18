@@ -84,6 +84,7 @@ class PersonalizedRetriever:
         self.aliases = FoodAliases.load(self.cfg.aliases)
         self.entries: dict[str, KBEntry] = {}
         self._built_with = self.embedder.name
+        self.wait_for_embedder = True  # False：背景模型還沒載完時先只用精確查詢（即時模式）
         self.build(entries)
 
     @staticmethod
@@ -123,19 +124,28 @@ class PersonalizedRetriever:
                 return m
         return None
 
-    def _check_embedder(self) -> None:
-        """背景載入的嵌入模型若最後改用了備援模型，知識庫向量要用同一個模型重建。"""
+    def _check_embedder(self) -> bool:
+        """回傳語意搜尋現在能不能用。
+
+        背景載入的 BGE-M3 還沒載完時（wait_for_embedder=False）先不做語意搜尋、不等待：
+        有效證據（同時對上長者用藥與食物）一律由精確查詢產生，語意搜尋只補充參考用的規則，
+        所以風險判斷不受影響，提醒不必等模型載完（實測可省下約 20 秒）。
+        背景載入最後改用了備援模型時，知識庫向量要用同一個模型重建。
+        """
         if hasattr(self.embedder, "wait"):
+            if not self.wait_for_embedder and not getattr(self.embedder, "ready", True):
+                return False
             self.embedder.wait()
         if self.embedder.name != self._built_with:
             entries = list(self.entries.values())
             self.store = make_store("memory")
             self._built_with = self.embedder.name
             self.build(entries)
+        return True
 
     def retrieve(self, detected_items: list[str], profile: ElderProfile, k: int | None = None) -> list[Evidence]:
         k = k or self.cfg.top_k
-        self._check_embedder()
+        semantic = self._check_embedder()
         # 物品擴充：同義（direct）＋相似（similar）
         expanded: dict[str, tuple[str, str]] = {}  # 標準品項 → (match_type, 原始偵測物品)
         for item in detected_items:
@@ -149,7 +159,7 @@ class PersonalizedRetriever:
         queries = [
             f"{canon} 與 {med.name} {med.generic}（{med.drug_class}）交互作用" for canon in expanded for med in meds
         ]
-        if queries:
+        if queries and semantic:
             for vec in self.embedder.embed(queries):  # 一次批次嵌入
                 for kb_id, sim in self.store.query(vec, n=max(k * 2, 8)):
                     candidates[kb_id] = max(candidates.get(kb_id, -1.0), sim)

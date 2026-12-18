@@ -124,3 +124,17 @@ def test_threshold_boundary():
     p = Person(right_wrist=(240, 350, 0.9))
     assert len(feed(TriggerRule(TriggerConfig(consecutive_frames=3, distance_threshold=0.06)), [[p]] * 3)) == 1
     assert feed(TriggerRule(TriggerConfig(consecutive_frames=3, distance_threshold=0.04)), [[p]] * 3) == []
+
+
+def test_fired_labels_while_hand_stays():
+    from elder_med_monitor.config import TriggerConfig as TC
+    from elder_med_monitor.schemas import Detection as D, Person as P
+
+    rule = TriggerRule(TC(consecutive_frames=3))
+    det = [D("香蕉", "food", 0.9, (100, 100, 200, 200))]
+    hand = [P(right_wrist=(150, 150, 0.9))]
+    for i in range(3):
+        rule.update(i, i, (480, 640), det, hand)
+    assert rule.fired_labels() == ["香蕉"] and rule.progress() == {}
+    rule.update(3, 3, (480, 640), det, [])  # 手離開
+    assert rule.fired_labels() == []

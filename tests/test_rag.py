@@ -168,3 +168,36 @@ def test_background_embedder_fallback_rebuilds(monkeypatch, tmp_path, profiles):
     with pytest.raises(RuntimeError):
         b2 = emb_mod.BackgroundEmbedder("bge-m3")
         b2.wait()
+
+
+def test_no_wait_uses_exact_match_while_model_loads(monkeypatch, profiles):
+    """即時模式：BGE-M3 還沒載完時不等待，先用精確查詢，有效證據與風險不變。"""
+    import threading
+
+    from elder_med_monitor.rag import embedder as emb_mod
+    from elder_med_monitor.vlm import RuleBasedReasoner
+
+    gate = threading.Event()
+
+    class SlowBGE(HashingEmbedder):
+        name = "BAAI/bge-m3"
+
+        def __init__(self):
+            gate.wait(10)
+            super().__init__()
+
+    monkeypatch.setattr(emb_mod, "BGEM3Embedder", SlowBGE)
+    # 先建好「快取」，讓建立檢索器時不必嵌入
+    cache = PersonalizedRetriever(RAGConfig(store="memory", embedder="auto"), embedder=HashingEmbedder())
+    r = PersonalizedRetriever(RAGConfig(store="memory", embedder="auto"), embedder=emb_mod.BackgroundEmbedder("auto"),
+                              store=cache.store)
+    r.wait_for_embedder = False
+    p = profiles["elder_001"]
+    t0 = __import__("time").perf_counter()
+    ev = r.retrieve(["柚子"], p)
+    assert __import__("time").perf_counter() - t0 < 1.0  # 沒有等模型
+    assert ev[0].kb_id == "KB001" and all(e.is_valid for e in ev)
+    assert RuleBasedReasoner().assess(None, p, ["柚子"], "柚子", ev).risk_level == "high"
+    gate.set()
+    r.embedder.wait()
+    assert len(r.retrieve(["柚子"], p)) == 5  # 模型載完後恢復語意搜尋

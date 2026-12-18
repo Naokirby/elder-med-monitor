@@ -56,6 +56,10 @@ class TriggerRule:
         """目前各物品的連續幀數（尚未觸發者），供即時畫面顯示。"""
         return {k: s.count for k, s in self._streaks.items() if not s.fired}
 
+    def fired_labels(self) -> list[str]:
+        """手還停在上面、已經觸發判斷過的物品（冷卻中，不會重複提醒）。"""
+        return [k for k, s in self._streaks.items() if s.fired]
+
     def _closest_by_label(
         self, detections: list[Detection], persons: list[Person], w: int, h: int
     ) -> dict[str, tuple[float, Detection]]:

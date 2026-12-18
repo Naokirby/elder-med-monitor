@@ -65,34 +65,13 @@ class Overlay:
 
     def draw(self, frame: np.ndarray, dets: list[Detection], persons: list[Person], progress: dict[str, int],
              n_required: int, threshold: float, fps: float, status: str = "") -> np.ndarray:
-        import cv2
         from PIL import Image, ImageDraw
 
         h, w = frame.shape[:2]
-        img = frame.copy()
         wrists = [p for person in persons for p in person.wrists()]
         targets = [d for d in dets if d.category in CAT_COLOR]
-        for d in targets:
-            x1, y1, x2, y2 = map(int, d.bbox)
-            cv2.rectangle(img, (x1, y1), (x2, y2), CAT_COLOR[d.category], 2)
-        # 手腕與最近物品的連線
-        for (x, y) in wrists:
-            cv2.circle(img, (int(x), int(y)), 8, (0, 0, 255), -1)
-            if targets:
-                best = min(targets, key=lambda d: normalized_distance(x, y, d.bbox, w, h))
-                dist = normalized_distance(x, y, best.bbox, w, h)
-                bx = min(max(x, best.bbox[0]), best.bbox[2])
-                by = min(max(y, best.bbox[1]), best.bbox[3])
-                color = (0, 200, 0) if dist <= threshold else (180, 180, 180)
-                cv2.line(img, (int(x), int(y)), (int(bx), int(by)), color, 2)
-
-        pil = Image.fromarray(img[:, :, ::-1])
+        pil = Image.fromarray(draw_scene(frame, dets, persons, threshold, self.f_small)[:, :, ::-1])
         dr = ImageDraw.Draw(pil, "RGBA")
-        for d in targets:
-            x1, y1 = int(d.bbox[0]), int(d.bbox[1])
-            text = f"{d.label} {d.confidence:.2f}"
-            dr.rectangle([x1, max(y1 - 22, 0), x1 + 12 + 16 * len(text) // 2 + 40, max(y1, 22)], fill=(0, 0, 0, 160))
-            dr.text((x1 + 4, max(y1 - 21, 1)), text, font=self.f_small, fill=(255, 255, 255))
 
         # 左上：狀態列
         lines = [f"FPS {fps:4.1f}   手腕 {len(wrists)}   物品 {len(targets)}   門檻 {threshold:.2f}"]
@@ -119,6 +98,42 @@ class Overlay:
         return np.asarray(pil)[:, :, ::-1].copy()
 
 
+def draw_scene(frame: np.ndarray, dets: list[Detection], persons: list[Person], threshold: float,
+               font=None) -> np.ndarray:
+    """在影像上畫偵測框（藍＝食物、橘＝藥物）、手腕（紅點）、手腕到最近物品的連線（綠＝夠近）與中文標籤。"""
+    import cv2
+    from PIL import Image, ImageDraw
+
+    font = font or _font(16)
+    h, w = frame.shape[:2]
+    img = frame.copy()
+    wrists = [p for person in persons for p in person.wrists()]
+    targets = [d for d in dets if d.category in CAT_COLOR]
+    for d in targets:
+        x1, y1, x2, y2 = map(int, d.bbox)
+        cv2.rectangle(img, (x1, y1), (x2, y2), CAT_COLOR[d.category], 2)
+    for (x, y) in wrists:
+        cv2.circle(img, (int(x), int(y)), 8, (0, 0, 255), -1)
+        if targets:
+            best = min(targets, key=lambda d: normalized_distance(x, y, d.bbox, w, h))
+            dist = normalized_distance(x, y, best.bbox, w, h)
+            bx = min(max(x, best.bbox[0]), best.bbox[2])
+            by = min(max(y, best.bbox[1]), best.bbox[3])
+            color = (0, 200, 0) if dist <= threshold else (180, 180, 180)
+            cv2.line(img, (int(x), int(y)), (int(bx), int(by)), color, 2)
+    if not targets:
+        return img
+    pil = Image.fromarray(img[:, :, ::-1])
+    dr = ImageDraw.Draw(pil, "RGBA")
+    for d in targets:
+        x1, y1 = int(d.bbox[0]), int(d.bbox[1])
+        text = f"{d.label} {d.confidence:.2f}"
+        tw = int(dr.textlength(text, font=font)) if hasattr(dr, "textlength") else 16 * len(text)
+        dr.rectangle([x1, max(y1 - 22, 0), x1 + tw + 8, max(y1, 22)], fill=(0, 0, 0, 160))
+        dr.text((x1 + 4, max(y1 - 21, 1)), text, font=font, fill=(255, 255, 255))
+    return np.asarray(pil)[:, :, ::-1].copy()
+
+
 def _wrap(text: str, width: int, max_lines: int = 4) -> list[str]:
     out = [text[i: i + width] for i in range(0, len(text), width)]
     if len(out) > max_lines:
@@ -139,6 +154,7 @@ def run_demo(cfg: SystemConfig, meds: str, source: str = "0", mirror: bool = Tru
     profile = load_profile(meds)
     # BGE-M3 在背景載入，鏡頭不用等它；第一次觸發時若還沒載完才會等
     retriever = PersonalizedRetriever(cfg.rag, embedder=make_embedder(cfg.rag.embedder, background=True))
+    retriever.wait_for_embedder = False  # 模型還沒載完時先用精確查詢，觸發不用等
     system = MonitoringSystem(profile, cfg, retriever=retriever)
     print(f"載入模型中（{cfg.detector.backend} + pose）…")
     analyzer = UltralyticsAnalyzer(cfg.detector)

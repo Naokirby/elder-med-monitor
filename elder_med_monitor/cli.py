@@ -160,6 +160,7 @@ def cmd_run(args, cfg: SystemConfig) -> int:
     from .rag.retriever import PersonalizedRetriever
 
     retriever = PersonalizedRetriever(cfg.rag, embedder=make_embedder(cfg.rag.embedder, background=True))
+    retriever.wait_for_embedder = False  # 模型還沒載完時先用精確查詢，觸發不用等
     system = MonitoringSystem(load_profile(args.meds), cfg, retriever=retriever)
     analyzer = UltralyticsAnalyzer(cfg.detector)
     src = int(args.source) if str(args.source).isdigit() else args.source
@@ -194,6 +195,19 @@ def cmd_demo(args, cfg: SystemConfig) -> int:
         cfg.trigger.distance_threshold = args.threshold
     run_demo(cfg, args.meds, source=args.source, mirror=not args.no_mirror, window=not args.no_window,
              max_frames=args.max_frames)
+    return 0
+
+
+def cmd_app(args, cfg: SystemConfig) -> int:
+    """圖形介面＋語音提醒。"""
+    from .app import run_app
+
+    if args.n:
+        cfg.trigger.consecutive_frames = args.n
+    if args.threshold:
+        cfg.trigger.distance_threshold = args.threshold
+    run_app(cfg, args.meds, source=args.source, tts=not args.no_tts, voice=args.voice, rate=args.rate,
+            mirror=not args.no_mirror)
     return 0
 
 
@@ -240,6 +254,16 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):  # Windows cp950 主控台遇到少數字元時不要整個崩潰
         if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
             stream.reconfigure(errors="replace")
+    ap = add_parser("app", help="圖形介面：鏡頭畫面、長者資料、風險提醒卡、今日紀錄，並以語音念出提醒")
+    ap.add_argument("--meds", default=str(MED_DIR / "elder_demo.json"), help="這位長者的用藥檔案（介面中也可切換）")
+    ap.add_argument("--source", default="0", help="鏡頭編號、影片檔、圖片，或 sim／sim:<情境> 播放合成情境")
+    ap.add_argument("--n", type=int, default=0, help="連續幀數 N（覆寫設定）")
+    ap.add_argument("--threshold", type=float, default=0.0, help="距離門檻（覆寫設定）")
+    ap.add_argument("--no-tts", action="store_true", help="關閉語音")
+    ap.add_argument("--voice", default="", help="指定 Windows 語音名稱（預設自動選台灣中文）")
+    ap.add_argument("--rate", type=int, default=-1, help="語速 -10（慢）～10（快），預設 -1")
+    ap.add_argument("--no-mirror", action="store_true", help="不要左右翻轉畫面")
+
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     cfg = SystemConfig.load(args.config)
@@ -252,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.no_save_keyframe:
         cfg.save_keyframes = False
     cmds = {"offline": cmd_offline, "simulate": cmd_simulate, "evaluate": cmd_evaluate,
-            "run": cmd_run, "demo": cmd_demo}
+            "run": cmd_run, "demo": cmd_demo, "app": cmd_app}
     try:
         return cmds[args.cmd](args, cfg)
     except ProfileError as e:
