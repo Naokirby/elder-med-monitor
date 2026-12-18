@@ -22,14 +22,24 @@ $env:PYTHONIOENCODING="utf-8"
 
 重新安裝時：`python -m venv .venv`，再 `pip install -r requirements.txt`。
 
+**開啟主畫面（有長者資料、提醒卡、語音的那個視窗）就用這行：**
+
+```powershell
+python -m elder_med_monitor app
+```
+
+（`demo` 是更早的純鏡頭視窗，沒有長者資料、語音和新增／編輯，現在不用它；說明見文件最後的[舊版](#舊版純-opencv-視窗demo)一節。）
+
 | 指令 | 用途 |
 |---|---|
+| `python -m elder_med_monitor app` | **主畫面**：鏡頭＋長者資料＋提醒卡＋語音（見下方「開啟主畫面」） |
+| `python -m elder_med_monitor app --source sim` | 主畫面，但不開鏡頭，播放合成情境 |
 | `python -m elder_med_monitor offline --meds data/medications/elder_001.json --items 柚子 --json-only` | 離線原型（規格書建議第 1 步），輸出三欄位 JSON |
 | `python -m elder_med_monitor offline --meds data/medications/elder_001.json --image 照片.jpg` | 用 YOLO 從照片偵測食物再判斷 |
 | `python -m elder_med_monitor simulate` | 跑 14 個合成情境（不需鏡頭），印出完整流程結果 |
 | `python -m elder_med_monitor evaluate` | 計算漏報率、誤報數、風險正確率、延遲，存到 `outputs/evaluation.json` |
 | `python -m elder_med_monitor eval-videos` | 用真實拍攝的影片評估漏報、誤報、錯誤提醒、風險正確率（影片清單與拍攝建議見 `data/eval_videos/README.md`） |
-| `python -m elder_med_monitor run --meds data/medications/elder_001.json --source 0` | 即時：攝影機（0）或影片檔 |
+| `python -m elder_med_monitor run --meds data/medications/elder_001.json --source 0` | 即時、不開視窗：結果只印在終端機（攝影機 0 或影片檔） |
 | `python -m pytest` | 執行全部測試 |
 
 共用參數：`--config config/default.json`、`--vlm rule|gemini|openai|qwen-local`、`--embedder auto|bge-m3|hashing`、
@@ -69,13 +79,18 @@ $env:PYTHONIOENCODING="utf-8"
 
 uncertain 的理由會區分「沒偵測到食物」和「有偵測到，但和目前用藥無關」，避免誤以為是偵測失敗。
 
-## 圖形介面＋語音提醒（建議展示用）
+## 開啟主畫面（圖形介面＋語音提醒）
+
+平常展示、實際使用都用這個指令，開出來的就是有「長者資料、提醒卡、今日紀錄、語音」的視窗：
 
 ```powershell
-python -m elder_med_monitor app --meds data/medications/elder_002.json   # 開鏡頭
+python -m elder_med_monitor app                                            # 開筆電鏡頭，預設長者＝展示用長者
+python -m elder_med_monitor app --meds data/medications/elder_002.json     # 開鏡頭，一開始就選李阿公（之後也可在視窗上方切換）
 python -m elder_med_monitor app --source sim                               # 沒有鏡頭／道具：播放合成情境
 python -m elder_med_monitor app --source sim:pomelo_statin --meds data/medications/elder_001.json
 ```
+
+關閉：直接按視窗右上角 ✕。
 
 視窗內容：
 
@@ -87,27 +102,11 @@ python -m elder_med_monitor app --source sim:pomelo_statin --meds data/medicatio
 | 右側 | 長者資料與用藥、目前偵測（每個物品的連續幀數進度，判斷過的顯示「✓ 已判斷」）、今日紀錄（點一下可回顧） |
 | 下方 | 來源、偵測模型、語意模型狀態、語音；距離門檻、連續幀數、語速（拖動立即生效） |
 
-語音提醒：
-- 使用 Windows 內建的台灣中文語音（Microsoft Hanhan），離線運作，文字不會上傳。
-- **只有高風險、中度風險會念出來**（「○○，請先暫停。偵測到…」，有通知家人時會加一句「已同時通知家人」）；低風險、無法確定只顯示與記錄。
-- 按「✓ 我知道了」停止語音；沒有人確認時，15 秒後會再提醒一次（只再一次）。「🔊 再念一次」可重播。
-- 下方「語音提醒」可隨時關閉；啟動時加 `--no-tts` 也可關閉。語速可在下方滑桿即時調整，或啟動時加 `--rate 0`（較慢）～`--rate 5`（較快），預設 2。
-- 念不出中文時：Windows 設定 → 時間與語言 → 語音 → 新增「中文（台灣）」語音。
+**啟動時間**：鏡頭畫面約 5 秒出現；模型載入、暖機完成後，上方狀態變成「監測中」（約 12～20 秒），之後手拿食物才會開始累積進度。
+畫面 30 FPS，辨識每秒約 4 次，N=5 約 1.2 秒觸發。語意模型（BGE-M3）在背景載入的期間，系統先只用「長者用藥 × 食物」的精確比對來判斷，
+不需要等待；評估顯示有效證據全部來自精確比對，所以風險結果相同。
 
-啟動後約 7 秒開始監測。語意模型（BGE-M3）在背景載入的約 20 秒內，系統先只用「長者用藥 × 食物」的精確比對來判斷，
-不需要等待。評估顯示有效證據全部來自精確比對，所以風險結果相同。
-
-## 用筆電鏡頭實作展示（純 OpenCV 視窗）
-
-```powershell
-python -m elder_med_monitor demo
-```
-
-會開一個視窗：藍框＝食物、橘框＝藥物、紅點＝手腕；手腕和最近物品之間的線變綠表示「夠近」，
-左上顯示連續幀進度（例如 `香蕉：■■■□□ 3/5`），達到 N 幀就觸發，下方出現風險提醒（6 秒）。按 **q** 離開。
-
-預設使用展示用長者 `data/medications/elder_demo.json`（降血脂藥、保鉀利尿劑、甲狀腺素、安眠藥），
-拿這些東西可看到不同結果：
+預設長者是展示用長者 `data/medications/elder_demo.json`（降血脂藥、保鉀利尿劑、甲狀腺素、安眠藥），拿這些東西可看到不同結果：
 
 | 拿起 | 預期結果 |
 |---|---|
@@ -120,18 +119,23 @@ python -m elder_med_monitor demo
 小技巧：
 - 鏡頭拍到「上半身＋桌面」，手肘到手腕要入鏡，YOLO-Pose 才找得到手腕。
 - 光線充足、背景單純；物品不要太小。
-- 拿著食物仍沒反應 → 放寬距離門檻或減少幀數：`python -m elder_med_monitor demo --threshold 0.18 --n 3`
-- 太敏感（手只是經過就觸發）→ 收緊：`--threshold 0.08 --n 8`
-- 換成 COCO 模型（香蕉、蘋果、柳橙、杯子較穩）：`--detector yolo11n`
-- 外接鏡頭：`--source 1`；也可用影片檔：`--source 影片.mp4`
-- 換成雲端 VLM 判斷：先設 `$env:GEMINI_API_KEY="..."`，再加 `--vlm gemini`
-- 本機 CPU 約 8 FPS，N=5 約 0.6 秒觸發。
+- 拿著食物仍沒反應 → 下方滑桿放寬距離門檻或減少連續幀數；也可啟動時加 `--threshold 0.18 --n 3`。
+- 太敏感（手只是經過就觸發）→ 收緊：`--threshold 0.08 --n 8`。
+- 換成 COCO 模型（香蕉、蘋果、柳橙、杯子較穩）：`--detector yolo11n`。
+- 外接鏡頭：`--source 1`；也可用影片檔：`--source 影片.mp4`。
+- 換成雲端 VLM 判斷：先設 `$env:GEMINI_API_KEY="..."`，再加 `--vlm gemini`。
+- 不要鏡像（畫面左右不翻轉）：`--no-mirror`。
 
-**啟動時間**：模型都在本機，不會重新下載。開鏡頭約 14 秒（v0.1 約 40 秒）：
-- YOLO-World 設定好類別的版本存在 `cache/`，不必每次重跑 CLIP。
-- 知識庫向量存在 `cache/chroma`，不必每次重算。
-- BGE-M3（約 20 秒）改在背景載入，鏡頭先開；載入期間畫面左上角會顯示「背景載入中」，這時觸發要多等幾秒。
-- 終端機出現 `Loading weights 0/391` 是在把模型讀進記憶體，不是下載。
+語音提醒：
+- 使用 Windows 內建的台灣中文語音（Microsoft Hanhan），離線運作，文字不會上傳。
+- **只有高風險、中度風險會念出來**（「○○，請先暫停。偵測到…」，有通知家人時會加一句「已同時通知家人」）；低風險、無法確定只顯示與記錄。
+- 按「✓ 我知道了」停止語音；沒有人確認時，15 秒後會再提醒一次（只再一次）。「🔊 再念一次」可重播。
+- 下方「語音提醒」可隨時關閉；啟動時加 `--no-tts` 也可關閉。語速可在下方滑桿即時調整，或啟動時加 `--rate 0`（較慢）～`--rate 5`（較快），預設 2。
+- 念不出中文時：Windows 設定 → 時間與語言 → 語音 → 新增「中文（台灣）」語音。
+
+模型與快取：
+- 模型都在本機，不會重新下載。終端機出現 `Loading weights 0/391` 是在把模型讀進記憶體，不是下載。
+- YOLO-World 設定好類別的版本存在 `cache/`，知識庫向量存在 `cache/chroma`，不必每次重算。
 - 修改知識庫或偵測類別時會自動重建快取；也可以直接刪除 `cache/` 資料夾，下次啟動會重新建立。
 
 ## 專案結構
@@ -156,8 +160,8 @@ elder_med_monitor/
   profile_editor.py    介面上的「新增／編輯長者」表單
   simulation.py        合成情境（手腕軌跡＋偵測結果＋示意影格）
   video_eval.py        真實影片評估（eval-videos 指令）
-  demo.py              筆電鏡頭即時展示（中文疊圖）
-  app.py               圖形介面（Tkinter）：鏡頭、長者資料、提醒卡、今日紀錄、語音
+  demo.py              舊版純 OpenCV 鏡頭視窗（demo 指令，備用）
+  app.py               主畫面（app 指令，Tkinter）：鏡頭、長者資料、提醒卡、今日紀錄、語音
   tts.py               語音提醒：Windows 內建中文語音（離線）
   cli.py               命令列
 data/
@@ -216,11 +220,21 @@ outputs/              測試結果、評估報告、通知紀錄、關鍵影格
 ## 第一版的限制
 
 1. **待確認參數用暫定值**：N=5、距離門檻 0.12（對角線比例；v0.1 為 0.06，實測拿著食物時常感應不到而放寬）、k=5、冷卻 90 幀。要用情境影片調整。
-2. **沒有真實的情境影片與標註資料**：觸發機制用合成情境測試；YOLO 只驗證能在 CPU 上載入、推論、偵測手腕，
-   尚未驗證「柚子、藥盒」在真實照片上的辨識準確度（需要拍照建資料集或用 YOLO-World 實拍測試）。
+2. **真實影片還不多**：觸發機制主要用合成情境測試；真實影像目前只有 8 張照片與鏡頭實測（見評估報告 4.5、5.4 節）。
+   `eval-videos` 工具已完成，要拍更多影片（見 `data/eval_videos/README.md`）才能算出可信的漏報率、誤報率。
 3. **雲端 VLM 未實際呼叫**：沒有 API 金鑰，只用假 HTTP 驗證請求格式與回應解析。填入金鑰即可用。
 4. **Qwen3-VL-4B 未執行**：程式已寫好，但需要 transformers 與 GPU，本機（無 NVIDIA GPU）未測。
 5. **規則推理器看不到影像**：無法像 VLM 一樣分辨柚子與柳橙；遇到只能「相似命中」的情況會回答 uncertain。
 6. **知識庫為示範資料**：20 條規則依常見交互作用整理，未經藥師審核，不可作為醫療建議。
-7. **通知管道**：目前為終端機＋JSONL＋通用 webhook；LINE／App／語音待決定後再接。
+7. **通知管道**：長者端有語音提醒（`app`）；家人端目前為終端機＋JSONL＋通用 webhook，LINE／App 待決定後再接。
 8. **不做身分辨識**（設計決定）：一台裝置對應一位長者，用藥檔案在安裝時以 `--meds` 指定。
+
+## 舊版：純 OpenCV 視窗（demo）
+
+```powershell
+python -m elder_med_monitor demo
+```
+
+這是做圖形介面（`app`）之前的展示視窗，只有鏡頭畫面和疊在上面的文字：沒有長者資料、提醒卡、今日紀錄、語音，也不能新增／編輯長者。
+辨識流程和 `app` 相同（同樣有暖機與交叉確認），留著當作備用。左上顯示連續幀進度（例如 `香蕉：■■■□□ 3/5`），
+觸發後下方出現風險提醒 6 秒。按 **q** 離開。參數和 `app` 一樣可用 `--meds`、`--source`、`--threshold`、`--n`。

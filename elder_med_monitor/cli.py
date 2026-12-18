@@ -264,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--source", default="0")
     r.add_argument("--max-frames", type=int, default=0)
 
-    dm = add_parser("demo", help="筆電鏡頭即時展示（顯示偵測框、手腕、觸發進度與提醒）")
+    dm = add_parser("demo", help="舊版純 OpenCV 鏡頭視窗（備用；平常請用 app）")
     dm.add_argument("--meds", default=str(MED_DIR / "elder_demo.json"),
                     help="這位長者的用藥檔案（預設為展示用長者）")
     dm.add_argument("--source", default="0", help="鏡頭編號（0 為內建鏡頭）、影片檔或圖片")
