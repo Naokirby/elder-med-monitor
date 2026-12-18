@@ -31,6 +31,20 @@ class Notification:
     message: str
     evidence: list[str]
     created_at: float = field(default_factory=time.time)
+    source: str = ""       # 從哪裡來：camera｜video｜image｜sim｜offline（分析紀錄時只看真實使用用得到）
+    item: str = ""         # 觸發的物品
+
+
+def source_kind(source: str) -> str:
+    """--source 的值 → 紀錄用的來源類別。"""
+    s = str(source)
+    if s == "sim" or s.startswith("sim:"):
+        return "sim"
+    if s.isdigit():
+        return "camera"
+    if Path(s).suffix.lower() in (".jpg", ".jpeg", ".png", ".bmp"):
+        return "image"
+    return "video"
 
 
 class Channel(Protocol):
@@ -89,6 +103,7 @@ class Notifier:
 
     def build(self, profile: ElderProfile, event: TriggerEvent | None, a: RiskAssessment) -> list[Notification]:
         item = a.refined_item or (event.interacted_label if event else "")
+        tag = {"source": self.cfg.source, "item": event.interacted_label if event else item}
         out: list[Notification] = []
         if a.risk_level in self.cfg.remind_elder_levels:
             out.append(Notification(
@@ -96,6 +111,7 @@ class Notifier:
                 f"用藥提醒（{LEVEL_ZH[a.risk_level]}）",
                 f"{profile.name}，請先暫停。{a.reason}",
                 a.evidence,
+                **tag,
             ))
         if a.risk_level in self.cfg.notify_family_levels:
             alone = "（長者目前獨居）" if profile.living_alone else ""
@@ -104,9 +120,11 @@ class Notifier:
                 f"【{LEVEL_ZH[a.risk_level]}】{profile.name} 接觸到 {item}{alone}",
                 a.reason,
                 a.evidence,
+                **tag,
             ))
         if not out:
-            out.append(Notification("log", profile.elder_id, a.risk_level, f"{LEVEL_ZH[a.risk_level]}：{item}", a.reason, a.evidence))
+            out.append(Notification("log", profile.elder_id, a.risk_level, f"{LEVEL_ZH[a.risk_level]}：{item}", a.reason,
+                                    a.evidence, **tag))
         return out
 
     def dispatch(self, profile: ElderProfile, event: TriggerEvent | None, a: RiskAssessment) -> list[Notification]:

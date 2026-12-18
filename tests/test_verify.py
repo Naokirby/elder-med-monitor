@@ -100,3 +100,28 @@ def test_trigger_event_carries_bbox():
     for i in range(3):
         events += rule.update(i, float(i), (480, 640), [det], [person], IMG)
     assert events and events[0].bbox == WINE_BOX
+
+
+# ---- 離線指令（offline --image）也交叉確認；通知紀錄標上來源 ----
+def test_offline_with_bbox_is_cross_checked(test_cfg, profiles, console_notifier):
+    notifier, _ = console_notifier
+    fake = FakeChecker([("香蕉", 0.30, (407, 75, 481, 231))])
+    sysm = MonitoringSystem(profiles["elder_002"], test_cfg, notifier=notifier, verifier=fake)
+    assert sysm.analyze_offline(["酒"], IMG, bbox=WINE_BOX).assessment.risk_level == "uncertain"
+    assert sysm.analyze_offline(["酒"], IMG).assessment.risk_level in ("high", "medium")  # --items 手動指定：沒有框，不確認
+    assert fake.calls == 1
+
+
+def test_notifications_record_source_and_item(test_cfg, profiles, tmp_path):
+    import json
+
+    from elder_med_monitor.notify.notifier import Notifier, source_kind
+
+    assert [source_kind(s) for s in ("0", "1", "sim", "sim:pomelo_statin", "a.jpg", "b.PNG", "c.mp4")] == \
+        ["camera", "camera", "sim", "sim", "image", "image", "video"]
+    test_cfg.notify.channels = ("jsonl",)
+    test_cfg.notify.source = "camera"
+    sysm = MonitoringSystem(profiles["elder_002"], test_cfg, notifier=Notifier(test_cfg.notify))
+    sysm.handle_event(_event("酒"))
+    rows = [json.loads(line) for line in open(test_cfg.notify.jsonl_path, encoding="utf-8")]
+    assert rows and all(r["source"] == "camera" and r["item"] == "酒" for r in rows)

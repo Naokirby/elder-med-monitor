@@ -138,6 +138,8 @@ def test_cli_stdout_is_pure_json(capsys, tmp_path):
     assert json.loads(cap.out)["risk_level"] == "medium"  # stdout 只有 JSON
     assert "通知" in cap.err                              # 提醒訊息在 stderr
     assert (tmp_path / "n.jsonl").exists()                # 紀錄寫在暫存資料夾
+    rows = [json.loads(x) for x in (tmp_path / "n.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert rows and all(r["source"] == "offline" for r in rows)   # 自動標上來源
 
 
 def test_cli_missing_meds_file(capsys):

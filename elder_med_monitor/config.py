@@ -71,6 +71,7 @@ class NotifyConfig:
     webhook_url: str = ""
     notify_family_levels: tuple[str, ...] = ("high", "medium")
     remind_elder_levels: tuple[str, ...] = ("high", "medium")
+    source: str = ""                     # 由各指令自動設定（camera／video／image／sim／offline），寫進每筆紀錄
 
 
 @dataclass

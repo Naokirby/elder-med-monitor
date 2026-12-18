@@ -131,11 +131,13 @@ class MonitoringSystem:
         return self._assess(event, event_items(event), event.keyframe)
 
     # ---- 離線原型：一張圖片＋用藥清單（物品可由偵測器或手動提供）----
-    def analyze_offline(self, items: list[str], image: Optional[np.ndarray] = None) -> PipelineResult:
+    def analyze_offline(self, items: list[str], image: Optional[np.ndarray] = None,
+                        bbox: Optional[tuple[float, float, float, float]] = None) -> PipelineResult:
+        """bbox：items[0] 在影像中的框（由偵測器找到時才有），設定了 verifier 時用來交叉確認。"""
         event = TriggerEvent(
             frame_index=0, timestamp=time.time(), interacted_label=items[0] if items else "",
             interacted_category="food", detected_items=items, detected_foods=items,
-            detected_medicines=[], min_distance=0.0, keyframe=image,
+            detected_medicines=[], min_distance=0.0, keyframe=image, bbox=bbox,
         )
         return self._assess(event, items, image)
 

@@ -35,26 +35,32 @@ def _print(obj) -> None:
     print(json.dumps(obj, ensure_ascii=False, indent=2))
 
 
-def _items_from_args(args, cfg: SystemConfig) -> tuple[list[str], np.ndarray | None]:
-    """--items 優先；沒有時用 YOLO 從 --image 偵測食物。"""
+def _items_from_args(args, cfg: SystemConfig) -> tuple[list[str], np.ndarray | None, tuple | None]:
+    """--items 優先；沒有時用 YOLO 從 --image 偵測食物（信心高的排前面）。
+    回傳 (物品, 影像, 信心最高那個食物的框)；框只有自動偵測時才有，交叉確認要用。"""
     image = _read_image(args.image) if args.image else None
     items = [s.strip() for s in (args.items or "").replace("，", ",").split(",") if s.strip()]
+    bbox = None
     if not items:
         if image is None:
             raise SystemExit("請提供 --items，或提供 --image 讓偵測器辨識物品")
         from .edge.detector import UltralyticsAnalyzer
 
-        dets = UltralyticsAnalyzer(cfg.detector).detect(image)
-        items = list(dict.fromkeys(d.label for d in dets if d.category == "food"))
+        foods = sorted((d for d in UltralyticsAnalyzer(cfg.detector).detect(image) if d.category == "food"),
+                       key=lambda d: -d.confidence)
+        items = list(dict.fromkeys(d.label for d in foods))
+        bbox = tuple(foods[0].bbox) if foods else None
         print(f"偵測到的食物：{'、'.join(items) or '（無）'}", file=sys.stderr)
-    return items, image
+    return items, image, bbox
 
 
 def cmd_offline(args, cfg: SystemConfig) -> int:
     profile = load_profile(args.meds)
-    items, image = _items_from_args(args, cfg)
+    items, image, bbox = _items_from_args(args, cfg)
     system = MonitoringSystem(profile, cfg)
-    res = system.analyze_offline(items, image)
+    if bbox is not None:  # 由 YOLO 從照片偵測時，和即時模式一樣，要提醒前用 YOLO11n 再確認一次
+        system.verifier = make_cross_checker(cfg)
+    res = system.analyze_offline(items, image, bbox=bbox)
     _print(res.assessment.to_dict() if args.json_only else res.to_dict())
     return 0
 
@@ -277,6 +283,11 @@ def main(argv: list[str] | None = None) -> int:
         cfg.detector.backend = args.detector
     if args.no_save_keyframe:
         cfg.save_keyframes = False
+    if not cfg.notify.source:  # 每筆通知紀錄標上來源，之後分析時可以只看真實使用（鏡頭／影片）
+        from .notify.notifier import source_kind
+
+        cfg.notify.source = {"offline": "offline", "simulate": "sim", "evaluate": "sim"}.get(args.cmd) \
+            or source_kind(getattr(args, "source", "0"))
     cmds = {"offline": cmd_offline, "simulate": cmd_simulate, "evaluate": cmd_evaluate,
             "run": cmd_run, "demo": cmd_demo, "app": cmd_app}
     try:

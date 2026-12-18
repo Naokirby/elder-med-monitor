@@ -12,7 +12,7 @@ weights/
 
 # 隱私：關鍵影格有人臉，通知紀錄是使用紀錄
 outputs/keyframes/
-outputs/notifications.jsonl
+outputs/notifications*.jsonl
 
 # 測試輸出，內含電腦使用者名稱的路徑
 outputs/test_results.txt

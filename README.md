@@ -165,7 +165,7 @@ config/default.json   預設設定
 scripts/benchmark.py  產生評估數據（準確率、時間、真實影像）→ outputs/benchmark.json
 cache/                啟動加速用的快取（YOLO-World 類別、知識庫向量），可隨時刪除
 models/               已下載的 YOLO 權重
-tests/                110 個測試
+tests/                112 個測試
 outputs/              測試結果、評估報告、通知紀錄、關鍵影格
 ```
 
@@ -194,6 +194,8 @@ outputs/              測試結果、評估報告、通知紀錄、關鍵影格
 - 開始監測前先讓 YOLO 暖機（約 5 秒），狀態顯示「監測中」後，手拿食物就會立刻累積進度。
 - 測試不再寫入 `outputs/notifications.jsonl`（真實使用的紀錄）。
 - **交叉確認**：即時模式（`app`、`demo`、`run`）要發出高／中風險提醒前，用 YOLO11n 再看一次關鍵影格；同一位置看到明顯不同的食物（例如 YOLO-World 說「酒」、YOLO11n 說「香蕉」）就不提醒，改記為無法確定。之前那次「香蕉 → 酒」的誤報可擋下，其他 7 張正確辨識不受影響（見評估報告 4.5 節）。可在設定檔用 `"detector": {"cross_check": false}` 關閉。
+- 通知紀錄（`outputs/notifications.jsonl`）每筆標上來源 `source`（camera／video／image／sim／offline）與物品 `item`，分析時可以只看真實使用（camera、video）。v0.3 以前沒有來源的舊紀錄已封存為 `outputs/notifications_before_v0.3.jsonl`。
+- `offline --image` 由 YOLO 偵測時，也和即時模式一樣做交叉確認。
 - **在介面上新增／編輯長者**：不用手動改 JSON；用藥從知識庫的藥物清單選，避免學名打錯而比對不到。
 
 ## v0.2 更新紀錄
