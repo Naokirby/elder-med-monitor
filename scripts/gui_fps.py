@@ -83,6 +83,15 @@ def measure_app(source: str, seconds: float) -> dict:
         dets.append(time.time() - t0)
 
     app._render_frame, app._process = on_render, on_process
+    events: list[dict] = []
+    handle = app._handle_event
+
+    def on_event(kind, payload):  # 記錄狀態變化與錯誤（例如鏡頭中斷）
+        if kind in ("status", "error"):
+            events.append({"t": round(time.time() - t0, 1), "kind": kind, "detail": str(payload)[:300]})
+        handle(kind, payload)
+
+    app._handle_event = on_event
 
     def tick():
         t = time.time() - t0
@@ -92,7 +101,8 @@ def measure_app(source: str, seconds: float) -> dict:
                            ("first_detection", bool(dets)), ("bge_ready", ready), ("first_alert", bool(app.history))):
             if cond and name not in marks:
                 marks[name] = t
-        samples.append({"t": t, "bge": ready})
+        samples.append({"t": round(t, 1), "bge": ready, "reader_alive": bool(app._reader and app._reader.is_alive()),
+                        "detect_alive": app._worker.is_alive()})
         if t > seconds:
             app.close()
             return
@@ -112,6 +122,11 @@ def measure_app(source: str, seconds: float) -> dict:
         "display_fps": {"bge_loading": rate(frames, start, bge), "bge_ready": rate(frames, bge + 3, seconds)},
         "detections_per_s": {"bge_loading": rate(dets, start, bge), "bge_ready": rate(dets, bge + 3, seconds)},
         "detection_count": len(dets),
+        "events": events,
+        "threads_at_end": samples[-1] if samples else None,
+        # 每 5 秒一段：看速度是在什麼時候變化的
+        "timeline_5s": [{"t": a, "display_fps": rate(frames, a, a + 5) or 0, "detections_per_s": rate(dets, a, a + 5) or 0}
+                        for a in range(0, int(seconds) - 4, 5)],
     }
 
 

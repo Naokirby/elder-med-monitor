@@ -1,0 +1,121 @@
+{
+  "generated_at": "2026-12-18 16:23:48",
+  "source": "0",
+  "app": {
+    "marks_s": {
+      "first_frame": 4.4,
+      "running": 15.6,
+      "first_detection": 21.2,
+      "bge_ready": 39.0
+    },
+    "display_fps": {
+      "bge_loading": 26.2,
+      "bge_ready": 30.0
+    },
+    "detections_per_s": {
+      "bge_loading": 3.6,
+      "bge_ready": 4.1
+    },
+    "detection_count": 214,
+    "events": [
+      {
+        "t": 3.8,
+        "kind": "status",
+        "detail": "('loading', '準備知識庫…')"
+      },
+      {
+        "t": 7.4,
+        "kind": "status",
+        "detail": "('loading', '載入辨識模型…')"
+      },
+      {
+        "t": 15.4,
+        "kind": "status",
+        "detail": "('running', '監測中')"
+      }
+    ],
+    "threads_at_end": {
+      "t": 75.1,
+      "bge": true,
+      "reader_alive": true,
+      "detect_alive": true
+    },
+    "timeline_5s": [
+      {
+        "t": 0,
+        "display_fps": 5.0,
+        "detections_per_s": 0
+      },
+      {
+        "t": 5,
+        "display_fps": 26.2,
+        "detections_per_s": 0
+      },
+      {
+        "t": 10,
+        "display_fps": 24.6,
+        "detections_per_s": 0
+      },
+      {
+        "t": 15,
+        "display_fps": 28.2,
+        "detections_per_s": 0
+      },
+      {
+        "t": 20,
+        "display_fps": 25.0,
+        "detections_per_s": 2.6
+      },
+      {
+        "t": 25,
+        "display_fps": 30.0,
+        "detections_per_s": 4.4
+      },
+      {
+        "t": 30,
+        "display_fps": 30.0,
+        "detections_per_s": 4.0
+      },
+      {
+        "t": 35,
+        "display_fps": 18.0,
+        "detections_per_s": 2.2
+      },
+      {
+        "t": 40,
+        "display_fps": 30.0,
+        "detections_per_s": 5.0
+      },
+      {
+        "t": 45,
+        "display_fps": 30.0,
+        "detections_per_s": 4.0
+      },
+      {
+        "t": 50,
+        "display_fps": 30.0,
+        "detections_per_s": 4.0
+      },
+      {
+        "t": 55,
+        "display_fps": 30.0,
+        "detections_per_s": 4.2
+      },
+      {
+        "t": 60,
+        "display_fps": 30.0,
+        "detections_per_s": 4.0
+      },
+      {
+        "t": 65,
+        "display_fps": 30.0,
+        "detections_per_s": 4.2
+      },
+      {
+        "t": 70,
+        "display_fps": 30.0,
+        "detections_per_s": 4.0
+      }
+    ]
+  }
+}
