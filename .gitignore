@@ -21,3 +21,8 @@ outputs/evaluation_console.txt
 # 金鑰
 .env
 *.key
+
+# 評估影片含有人臉：只上傳說明與清單
+data/eval_videos/*
+!data/eval_videos/README.md
+!data/eval_videos/labels.csv

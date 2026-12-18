@@ -1,0 +1,3 @@
+﻿file,meds,expect_item,expect_risk,note
+# 範例：pomelo_01.mp4,elder_001.json,柚子,high,手拿柚子停留約 2 秒（# 開頭的行會被略過）
+# 範例：walk_01.mp4,elder_001.json,,,只是走過桌子，不該觸發

@@ -28,6 +28,7 @@ $env:PYTHONIOENCODING="utf-8"
 | `python -m elder_med_monitor offline --meds data/medications/elder_001.json --image 照片.jpg` | 用 YOLO 從照片偵測食物再判斷 |
 | `python -m elder_med_monitor simulate` | 跑 14 個合成情境（不需鏡頭），印出完整流程結果 |
 | `python -m elder_med_monitor evaluate` | 計算漏報率、誤報數、風險正確率、延遲，存到 `outputs/evaluation.json` |
+| `python -m elder_med_monitor eval-videos` | 用真實拍攝的影片評估漏報、誤報、錯誤提醒、風險正確率（影片清單與拍攝建議見 `data/eval_videos/README.md`） |
 | `python -m elder_med_monitor run --meds data/medications/elder_001.json --source 0` | 即時：攝影機（0）或影片檔 |
 | `python -m pytest` | 執行全部測試 |
 
@@ -154,6 +155,7 @@ elder_med_monitor/
   profiles.py          新增／編輯長者：用藥清單（來自知識庫）、驗證、存檔
   profile_editor.py    介面上的「新增／編輯長者」表單
   simulation.py        合成情境（手腕軌跡＋偵測結果＋示意影格）
+  video_eval.py        真實影片評估（eval-videos 指令）
   demo.py              筆電鏡頭即時展示（中文疊圖）
   app.py               圖形介面（Tkinter）：鏡頭、長者資料、提醒卡、今日紀錄、語音
   tts.py               語音提醒：Windows 內建中文語音（離線）
@@ -165,7 +167,7 @@ config/default.json   預設設定
 scripts/benchmark.py  產生評估數據（準確率、時間、真實影像）→ outputs/benchmark.json
 cache/                啟動加速用的快取（YOLO-World 類別、知識庫向量），可隨時刪除
 models/               已下載的 YOLO 權重
-tests/                112 個測試
+tests/                116 個測試
 outputs/              測試結果、評估報告、通知紀錄、關鍵影格
 ```
 
@@ -196,6 +198,7 @@ outputs/              測試結果、評估報告、通知紀錄、關鍵影格
 - **交叉確認**：即時模式（`app`、`demo`、`run`）要發出高／中風險提醒前，用 YOLO11n 再看一次關鍵影格；同一位置看到明顯不同的食物（例如 YOLO-World 說「酒」、YOLO11n 說「香蕉」）就不提醒，改記為無法確定。之前那次「香蕉 → 酒」的誤報可擋下，其他 7 張正確辨識不受影響（見評估報告 4.5 節）。可在設定檔用 `"detector": {"cross_check": false}` 關閉。
 - 通知紀錄（`outputs/notifications.jsonl`）每筆標上來源 `source`（camera／video／image／sim／offline）與物品 `item`，分析時可以只看真實使用（camera、video）。v0.3 以前沒有來源的舊紀錄已封存為 `outputs/notifications_before_v0.3.jsonl`。
 - `offline --image` 由 YOLO 偵測時，也和即時模式一樣做交叉確認。
+- **真實影片評估**（`eval-videos`）：把拍好的影片放進 `data/eval_videos/`、在 `labels.csv` 寫上手上拿的物品，就能算出漏報、誤報、錯誤提醒次數與觸發時間，並產生可貼進報告的表格。影片含人臉，不會上傳 GitHub。
 - **在介面上新增／編輯長者**：不用手動改 JSON；用藥從知識庫的藥物清單選，避免學名打錯而比對不到。
 
 ## v0.2 更新紀錄

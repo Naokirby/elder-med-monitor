@@ -20,7 +20,7 @@
 | 圖形介面：每秒辨識次數（筆電鏡頭） | **4.0–4.1 次**；語意模型載入期間 2.8–3.6 次 | 同上 | 改版前 4.3–4.8 次（圖片來源） |
 | 手拿起到觸發 | 約 **1.0 秒**（模型單獨跑）；圖形介面中約 **1.2–1.3 秒** | 推算值 | N=5 ÷ 每秒辨識次數 |
 | 觸發後查詢與判斷 | 中位數 **317 ms**，p95 740 ms（BGE-M3） | 52 次 | 第一次查詢較慢，約 2.1 秒 |
-| 自動化測試 | **112 / 112 通過** | 112 個 | 2026-12-18 |
+| 自動化測試 | **116 / 116 通過** | 116 個 | 2026-12-18 |
 
 **怎麼解讀：**
 - **判斷邏輯可靠**：檢索 → 判斷 → 通知這條流程，在所有組合下都正確。不過「正確答案」也是由同一份知識庫推出來的，這驗證的是程式有沒有照知識庫判斷，**不代表醫學上正確**（知識庫尚未經藥師審核）。
@@ -402,9 +402,10 @@ $env:PYTHONIOENCODING="utf-8"
 python scripts/benchmark.py                 # 跑第 4、5 節全部數據（約 2 分鐘）→ outputs/benchmark.json
 python scripts/benchmark.py --skip-yolo     # 只跑合成情境、全組合、同義詞（不需要 YOLO）
 python -m elder_med_monitor evaluate        # 只跑 14 個合成情境 → outputs/evaluation.json
+python -m elder_med_monitor eval-videos     # 真實影片（data/eval_videos/labels.csv）→ outputs/eval_videos.json、eval_videos.md
 python scripts/gui_fps.py outputs/keyframes/<圖片>.jpg   # 第 5.4 節：圖形介面的畫面與辨識速度（約 80 秒，會開視窗）→ outputs/gui_fps.json
 python scripts/gui_fps.py 0 --out outputs/gui_fps_camera_run1.json   # 同上，改用鏡頭 0（量測中不要關視窗）
-python -m pytest                            # 112 個自動化測試
+python -m pytest                            # 116 個自動化測試
 ```
 
 - `scripts/benchmark.py` 量測時不發通知、不存影格，不會污染紀錄檔。
@@ -417,7 +418,7 @@ python -m pytest                            # 112 個自動化測試
 
 依對結果的影響排序：
 
-1. **錄製情境影片並標註**：每種食物和藥物各拍幾段，涵蓋不同角度、光線與人物，再用 `run --source 影片.mp4` 量測真正的漏報與誤報。這是目前數據最缺的部分。
+1. **錄製情境影片並標註**：每種食物和藥物各拍幾段，涵蓋不同角度、光線與人物。這是目前數據最缺的部分。工具已備好：影片放進 `data/eval_videos/`、在 `labels.csv` 寫上物品，執行 `python -m elder_med_monitor eval-videos`，就會算出漏報、誤報、真正發出的錯誤提醒與觸發時間（拍攝建議見 `data/eval_videos/README.md`）。
 2. **處理辨識錯誤造成的誤報**（如 4.5 節的香蕉 → 酒）：v0.3 已加入 YOLO11n 交叉確認，能擋下已知的那次誤報。接下來：
    - 用真實的酒瓶、柚子影像確認交叉確認不會誤擋正確的提醒。
    - 接上 VLM，讓它看關鍵影格、再確認一次物品，這也是投影片的原始設計。

@@ -206,6 +206,21 @@ def cmd_demo(args, cfg: SystemConfig) -> int:
     return 0
 
 
+def cmd_eval_videos(args, cfg: SystemConfig) -> int:
+    """用真實影片評估漏報、誤報、風險正確率（見 video_eval.py）。"""
+    from .video_eval import VIDEO_DIR, run
+
+    try:
+        rep = run(cfg, Path(args.labels) if args.labels else VIDEO_DIR / "labels.csv",
+                  Path(args.video_dir) if args.video_dir else None, det_fps=args.det_fps)
+    except (FileNotFoundError, ValueError) as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    _print(rep["summary"])
+    print("詳細結果：outputs/eval_videos.json、outputs/eval_videos.md（表格可直接貼進報告）", file=sys.stderr)
+    return 0
+
+
 def cmd_app(args, cfg: SystemConfig) -> int:
     """圖形介面＋語音提醒。"""
     from .app import run_app
@@ -272,6 +287,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rate", type=int, default=2, help="語速 -10（慢）～10（快），預設 2；介面下方也可即時調整")
     ap.add_argument("--no-mirror", action="store_true", help="不要左右翻轉畫面")
 
+    ev = add_parser("eval-videos", help="用真實影片評估漏報、誤報、風險正確率（影片清單：data/eval_videos/labels.csv）")
+    ev.add_argument("--labels", default="", help="影片清單 CSV（預設 data/eval_videos/labels.csv）")
+    ev.add_argument("--video-dir", default="", help="影片所在資料夾（預設與清單相同）")
+    ev.add_argument("--det-fps", type=float, default=4.0, help="每秒辨識幾次（介面實測約 4 次）")
+
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     cfg = SystemConfig.load(args.config)
@@ -286,10 +306,10 @@ def main(argv: list[str] | None = None) -> int:
     if not cfg.notify.source:  # 每筆通知紀錄標上來源，之後分析時可以只看真實使用（鏡頭／影片）
         from .notify.notifier import source_kind
 
-        cfg.notify.source = {"offline": "offline", "simulate": "sim", "evaluate": "sim"}.get(args.cmd) \
+        cfg.notify.source = {"offline": "offline", "simulate": "sim", "evaluate": "sim", "eval-videos": "video"}.get(args.cmd) \
             or source_kind(getattr(args, "source", "0"))
     cmds = {"offline": cmd_offline, "simulate": cmd_simulate, "evaluate": cmd_evaluate,
-            "run": cmd_run, "demo": cmd_demo, "app": cmd_app}
+            "run": cmd_run, "demo": cmd_demo, "app": cmd_app, "eval-videos": cmd_eval_videos}
     try:
         return cmds[args.cmd](args, cfg)
     except ProfileError as e:
