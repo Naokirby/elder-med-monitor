@@ -18,6 +18,7 @@ import threading
 from typing import Optional, Protocol
 
 log = logging.getLogger(__name__)
+DEFAULT_RATE = 2  # 語速 -10（最慢）～10（最快）；0 為 Windows 預設速度
 
 
 class Speaker(Protocol):
@@ -26,6 +27,8 @@ class Speaker(Protocol):
     def speak(self, text: str) -> None: ...
 
     def stop(self) -> None: ...
+
+    def set_rate(self, rate: int) -> None: ...
 
     def close(self) -> None: ...
 
@@ -46,12 +49,16 @@ class NullSpeaker:
     def __init__(self) -> None:
         self.spoken: list[str] = []
         self.stops = 0
+        self.rate = DEFAULT_RATE
 
     def speak(self, text: str) -> None:
         self.spoken.append(text)
 
     def stop(self) -> None:
         self.stops += 1
+
+    def set_rate(self, rate: int) -> None:
+        self.rate = rate
 
     def close(self) -> None:
         pass
@@ -71,6 +78,7 @@ if ($wav) { $s.SetOutputToWaveFile($wav) }
 [Console]::Out.Flush()
 while ($null -ne ($line = [Console]::In.ReadLine())) {
   if ($line -eq 'X') { $s.SpeakAsyncCancelAll(); continue }
+  if ($line.StartsWith('R:')) { $s.Rate = [int]$line.Substring(2); continue }
   if ($line.StartsWith('S:')) {
     $text = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($line.Substring(2)))
     $s.SpeakAsyncCancelAll()
@@ -82,9 +90,9 @@ $s.Dispose()
 
 
 class SapiSpeaker:
-    """Windows 內建語音。rate：-10（最慢）～10（最快），長者使用建議稍慢（-1）。"""
+    """Windows 內建語音。rate：-10（最慢）～10（最快），預設 2（比正常稍快，念起來不拖）。"""
 
-    def __init__(self, voice: str = "", rate: int = -1, wav_path: Optional[str] = None, timeout: float = 20.0):
+    def __init__(self, voice: str = "", rate: int = DEFAULT_RATE, wav_path: Optional[str] = None, timeout: float = 20.0):
         exe = shutil.which("powershell.exe") or shutil.which("powershell")
         if not exe:
             raise RuntimeError("找不到 PowerShell")
@@ -112,6 +120,7 @@ class SapiSpeaker:
         _, self.voice_name, self.culture = (line.split("|") + ["", ""])[:3]
         self.name = f"sapi:{self.voice_name}"
         self._lock = threading.Lock()
+        self.rate = max(-10, min(10, int(rate)))
         if not self.culture.lower().startswith("zh"):
             log.warning("沒有找到中文語音，目前使用 %s（%s）；中文可能念不出來。"
                         "可到 Windows 設定 → 時間與語言 → 語音 新增「中文（台灣）」語音。", self.voice_name, self.culture)
@@ -134,6 +143,11 @@ class SapiSpeaker:
     def stop(self) -> None:
         self._send("X")
 
+    def set_rate(self, rate: int) -> None:
+        """立即改變語速（下一句開始生效）。"""
+        self.rate = max(-10, min(10, int(rate)))
+        self._send(f"R:{self.rate}")
+
     def close(self, wait: float = 10.0) -> None:
         """關閉語音程序；wait 秒內讓它把已排入的句子處理完（輸出到檔案時需要）。"""
         if self._proc.poll() is None:
@@ -149,7 +163,7 @@ class SapiSpeaker:
             self._proc.kill()
 
 
-def make_speaker(enabled: bool = True, voice: str = "", rate: int = -1) -> Speaker:
+def make_speaker(enabled: bool = True, voice: str = "", rate: int = DEFAULT_RATE) -> Speaker:
     if not enabled:
         return NullSpeaker()
     if sys.platform.startswith("win"):

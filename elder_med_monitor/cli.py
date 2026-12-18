@@ -261,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--threshold", type=float, default=0.0, help="距離門檻（覆寫設定）")
     ap.add_argument("--no-tts", action="store_true", help="關閉語音")
     ap.add_argument("--voice", default="", help="指定 Windows 語音名稱（預設自動選台灣中文）")
-    ap.add_argument("--rate", type=int, default=-1, help="語速 -10（慢）～10（快），預設 -1")
+    ap.add_argument("--rate", type=int, default=2, help="語速 -10（慢）～10（快），預設 2；介面下方也可即時調整")
     ap.add_argument("--no-mirror", action="store_true", help="不要左右翻轉畫面")
 
     args = p.parse_args(argv)
