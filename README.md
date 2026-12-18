@@ -1,4 +1,4 @@
-# 長者用藥監測系統 v0.2
+# 長者用藥監測系統 v0.3
 
 依《長者用藥監測系統：實作規格書》實作。攝影機偵測到長者手腕持續靠近藥物／食物時，擷取 **1 張關鍵影格**，
 以個人化 RAG 檢索長者用藥的交互作用證據，再交給 VLM 輸出結構化風險判斷，最後提醒長者並通知家人。
@@ -139,6 +139,7 @@ elder_med_monitor/
   schemas.py           Detection / Person / TriggerEvent / Evidence / RiskAssessment
   edge/trigger.py      模組一：觸發規則（連續 N 幀、冷卻期、只保留 1 張關鍵影格）
   edge/detector.py     YOLO11n / YOLO-World / YOLO-Pose 介接
+  edge/verify.py       交叉確認：要提醒前用 YOLO11n 再確認一次物品
   edge/labels.py       偵測類別 → 中文品項（藥盒、柚子…）
   rag/embedder.py      BGE-M3；沒有模型時退回字元 n-gram 雜湊嵌入
   rag/store.py         ChromaDB（本地端；設定 chroma_path 可持久化並重用）；備援為 numpy 記憶體版
@@ -160,7 +161,7 @@ config/default.json   預設設定
 scripts/benchmark.py  產生評估數據（準確率、時間、真實影像）→ outputs/benchmark.json
 cache/                啟動加速用的快取（YOLO-World 類別、知識庫向量），可隨時刪除
 models/               已下載的 YOLO 權重
-tests/                92 個測試
+tests/                100 個測試
 outputs/              測試結果、評估報告、通知紀錄、關鍵影格
 ```
 
@@ -181,6 +182,15 @@ outputs/              測試結果、評估報告、通知紀錄、關鍵影格
 | 低誤報 | 連續 N 幀、冷卻期、uncertain 不通知家人、相似項目只命中時回答 uncertain |
 | 快速通知家人 | high / medium 通知家人，並標註「長者獨居」 |
 
+## v0.3 更新紀錄
+
+- 新增圖形介面＋語音提醒（`app` 指令）：圓角卡片、風險燈號、長者資料、偵測進度、今日紀錄。
+- 鏡頭畫面與 YOLO 辨識分成兩條執行緒：筆電鏡頭畫面 30 FPS，辨識每秒約 4 次（見評估報告 5.4 節）。
+- 語速預設改為 2，介面上可用滑桿即時調整。
+- 開始監測前先讓 YOLO 暖機（約 5 秒），狀態顯示「監測中」後，手拿食物就會立刻累積進度。
+- 測試不再寫入 `outputs/notifications.jsonl`（真實使用的紀錄）。
+- **交叉確認**：即時模式（`app`、`demo`、`run`）要發出高／中風險提醒前，用 YOLO11n 再看一次關鍵影格；同一位置看到明顯不同的食物（例如 YOLO-World 說「酒」、YOLO11n 說「香蕉」）就不提醒，改記為無法確定。之前那次「香蕉 → 酒」的誤報可擋下，其他 7 張正確辨識不受影響（見評估報告 4.5 節）。可在設定檔用 `"detector": {"cross_check": false}` 關閉。
+
 ## v0.2 更新紀錄
 
 - uncertain 的理由說清楚「有偵測到某食物，但與目前用藥無關」或「沒有偵測到食物」，避免誤以為偵測失敗。
@@ -189,7 +199,6 @@ outputs/              測試結果、評估報告、通知紀錄、關鍵影格
 - 用藥檔案驗證：檔案不存在、JSON 錯誤、缺欄位都顯示清楚的錯誤；可讀含 BOM 的檔案；多餘欄位不再造成崩潰。
 - BGE-M3 已下載時直接從本機載入，不再連線 Hugging Face（居家離線可用）。
 - 手腕與食物的距離門檻由 0.06 放寬為 0.12（實測拿著食物時常感應不到）。
-- 新增圖形介面＋語音提醒（`app` 指令）。
 - 即時模式在 BGE-M3 背景載入完成前，先只用精確比對判斷，不再等待（第一次提醒從約 38 秒縮短到約 15 秒）。
 - 加快啟動（約 40 秒 → 14 秒）：YOLO-World 類別快取、知識庫向量預設存到 `cache/chroma`、即時模式在背景載入 BGE-M3。
 - 通知訊息改寫到 stderr，stdout 保持乾淨的 JSON。

@@ -100,3 +100,8 @@ class UltralyticsAnalyzer:
 
     def analyze(self, frame: np.ndarray) -> tuple[list[Detection], list[Person]]:
         return self.detect(frame), self.pose(frame)
+
+    def warmup(self, height: int = 480, width: int = 640) -> None:
+        """先用一張空白畫面跑一次。第一次辨識要初始化（CPU 上約 5 秒），
+        先做掉，開始監測後第一幀就能正常辨識。"""
+        self.analyze(np.zeros((height, width, 3), np.uint8))

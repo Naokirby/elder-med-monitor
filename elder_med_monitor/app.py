@@ -28,7 +28,7 @@ import numpy as np
 from .config import DATA_DIR, SystemConfig
 from .demo import _font, draw_scene
 from .schemas import Detection, ElderProfile, Person, TriggerEvent
-from .system import MonitoringSystem, PipelineResult, ProfileError, load_profile
+from .system import MonitoringSystem, PipelineResult, ProfileError, load_profile, make_cross_checker
 from .tts import DEFAULT_RATE, NullSpeaker, Speaker, make_speaker, speech_text
 
 log = logging.getLogger(__name__)
@@ -303,6 +303,7 @@ class MonitorApp:
 
         self.system: Optional[MonitoringSystem] = None
         self.retriever = None
+        self.verifier = None           # 交叉確認（接真實 YOLO-World 時才會設定）
         self._stop = threading.Event()
         self._frame_q: "queue.Queue[FrameState]" = queue.Queue(maxsize=1)
         self._event_q: "queue.Queue[tuple[str, Any]]" = queue.Queue()
@@ -616,9 +617,9 @@ class MonitorApp:
             self.retriever = PersonalizedRetriever(self.cfg.rag, embedder=make_embedder(self.cfg.rag.embedder, background=True))
             self.retriever.wait_for_embedder = False  # 模型還沒載完時先用精確查詢，提醒不用等
         if self.system is None:
-            return MonitoringSystem(profile, self.cfg, retriever=self.retriever)
+            return MonitoringSystem(profile, self.cfg, retriever=self.retriever, verifier=self.verifier)
         return MonitoringSystem(profile, self.cfg, retriever=self.retriever, vlm=self.system.vlm,
-                                notifier=self.system.notifier)
+                                notifier=self.system.notifier, verifier=self.verifier)
 
     def _worker_loop(self) -> None:
         """辨識執行緒：先開影像來源（畫面馬上出現），再準備知識庫與模型，之後不斷辨識最新一幀。"""
@@ -640,6 +641,11 @@ class MonitorApp:
             from .edge.detector import UltralyticsAnalyzer
 
             analyzer = UltralyticsAnalyzer(self.cfg.detector)
+            self._post("status", ("loading", "模型暖機中…"))
+            analyzer.warmup()  # 暖機完才顯示「監測中」，之後手拿食物馬上會累積進度
+            self.verifier = make_cross_checker(self.cfg)
+            if self.system is not None:
+                self.system.verifier = self.verifier
             self._post("status", ("running", "監測中"))
             last_id, t_prev, det_dt = 0, time.perf_counter(), None
             while not self._stop.is_set():

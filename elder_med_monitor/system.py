@@ -21,6 +21,22 @@ from .vlm.backends import VLM, make_vlm
 log = logging.getLogger(__name__)
 
 
+def make_cross_checker(cfg: SystemConfig):
+    """即時模式用：YOLO-World 偵測時，再用 YOLO11n 交叉確認（設定 detector.cross_check=false 可關閉）。
+    YOLO11n 本身就是偵測器時不需要（同一個模型確認自己沒有意義）。"""
+    if not cfg.detector.cross_check or cfg.detector.backend != "yolo-world":
+        return None
+    try:
+        from .edge.verify import CrossChecker
+
+        checker = CrossChecker(cfg.detector)
+        checker.warmup()
+        return checker
+    except Exception as e:
+        log.warning("無法啟用交叉確認（%s），維持只用 YOLO-World 判斷", e)
+        return None
+
+
 class ProfileError(ValueError):
     """用藥檔案不存在或格式錯誤。"""
 
@@ -91,6 +107,7 @@ class MonitoringSystem:
         retriever: PersonalizedRetriever | None = None,
         vlm: VLM | None = None,
         notifier: Notifier | None = None,
+        verifier=None,
     ):
         self.cfg = cfg or SystemConfig()
         self.profile = profile
@@ -98,6 +115,9 @@ class MonitoringSystem:
         self.retriever = retriever or PersonalizedRetriever(self.cfg.rag)
         self.vlm = vlm or make_vlm(self.cfg.vlm)
         self.notifier = notifier or Notifier(self.cfg.notify)
+        # 交叉確認（edge/verify.py 的 CrossChecker）。只有接真實 YOLO-World 的即時模式才會設定；
+        # 合成情境、離線查詢不需要。
+        self.verifier = verifier
 
     # ---- 即時流程：逐幀餵入偵測結果 ----
     def process_frame(
@@ -124,6 +144,12 @@ class MonitoringSystem:
         evidence = self.retriever.retrieve(items, self.profile)
         t1 = time.perf_counter()
         assessment = self.vlm.assess(keyframe, self.profile, event.detected_items, event.interacted_label, evidence)
+        t_vlm = time.perf_counter()
+        verify_ms = None
+        if self.verifier is not None and assessment.risk_level in ("high", "medium") and event.bbox is not None:
+            tv = time.perf_counter()
+            assessment = self._cross_check(event, keyframe, assessment)
+            verify_ms = round((time.perf_counter() - tv) * 1e3, 2)
         t2 = time.perf_counter()
         notes = self.notifier.dispatch(self.profile, event, assessment)
         t3 = time.perf_counter()
@@ -131,9 +157,31 @@ class MonitoringSystem:
         event.keyframe = None  # 處理完立即釋放影像
         return PipelineResult(
             event, evidence, assessment, notes,
-            timings_ms={"rag": round((t1 - t0) * 1e3, 2), "vlm": round((t2 - t1) * 1e3, 2),
-                        "notify": round((t3 - t2) * 1e3, 2), "total": round((t3 - t0) * 1e3, 2)},
+            timings_ms={"rag": round((t1 - t0) * 1e3, 2), "vlm": round((t_vlm - t1) * 1e3, 2),
+                        "notify": round((t3 - t2) * 1e3, 2), "total": round((t3 - t0) * 1e3, 2),
+                        **({"cross_check": verify_ms} if verify_ms is not None else {})},
             keyframe_path=kf_path,
+        )
+
+    def _cross_check(self, event: TriggerEvent, keyframe: Optional[np.ndarray],
+                     assessment: RiskAssessment) -> RiskAssessment:
+        """要提醒前再確認一次物品；第二個模型在同一位置看到明顯不同的食物，就改為無法確定（不提醒）。"""
+        try:
+            chk = self.verifier.check(keyframe, event.interacted_label, event.bbox)
+        except Exception as e:  # 確認失敗時維持原判斷（寧可提醒）
+            log.warning("交叉確認失敗，維持原判斷：%s", e)
+            return assessment
+        if not chk.contradicted:
+            return assessment
+        log.info("交叉確認不一致：%s → %s（%.2f）", event.interacted_label, chk.other_label, chk.other_conf)
+        return RiskAssessment(
+            risk_level="uncertain",
+            reason=(f"畫面中的「{event.interacted_label}」可能是誤認：另一個模型在同一位置看到的是「{chk.other_label}」。"
+                    f"為了避免誤報，這次不發出提醒；如有疑慮，請把物品拿近鏡頭再確認一次。"),
+            evidence=[],
+            model=f"{assessment.model}+cross-check",
+            refined_item=chk.other_label,
+            raw_output=f"原判斷：{assessment.risk_level}｜{assessment.reason}",
         )
 
     def _save_keyframe(self, event: TriggerEvent, keyframe: Optional[np.ndarray]) -> Optional[str]:

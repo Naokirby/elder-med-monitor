@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from .config import DATA_DIR, PROJECT_ROOT, SystemConfig
-from .system import MonitoringSystem, PipelineResult, ProfileError, load_profile
+from .system import MonitoringSystem, PipelineResult, ProfileError, load_profile, make_cross_checker
 
 MED_DIR = DATA_DIR / "medications"
 
@@ -163,6 +163,8 @@ def cmd_run(args, cfg: SystemConfig) -> int:
     retriever.wait_for_embedder = False  # 模型還沒載完時先用精確查詢，觸發不用等
     system = MonitoringSystem(load_profile(args.meds), cfg, retriever=retriever)
     analyzer = UltralyticsAnalyzer(cfg.detector)
+    analyzer.warmup()  # 第一次辨識的初始化先做掉
+    system.verifier = make_cross_checker(cfg)  # 要提醒前用 YOLO11n 再確認一次物品
     src = int(args.source) if str(args.source).isdigit() else args.source
     cap = cv2.VideoCapture(src)
     if not cap.isOpened():

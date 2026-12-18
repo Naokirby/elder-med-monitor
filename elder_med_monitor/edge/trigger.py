@@ -39,6 +39,7 @@ class _Streak:
     best_dets: list[Detection] = field(default_factory=list)
     best_distance: float = 1.0
     best_category: str = ""
+    best_bbox: Optional[tuple[float, float, float, float]] = None
     fired: bool = False
 
 
@@ -116,6 +117,7 @@ class TriggerRule:
                 st.best_dets = list(detections)
                 st.best_distance = dist
                 st.best_category = det.category
+                st.best_bbox = tuple(det.bbox)
             if st.count >= self.cfg.consecutive_frames:
                 st.fired = True
                 self._cooldown_until[label] = frame_index + self.cfg.cooldown_frames
@@ -142,4 +144,5 @@ class TriggerRule:
             detected_medicines=uniq("medicine"),
             min_distance=round(st.best_distance, 4),
             keyframe=st.best_frame,
+            bbox=st.best_bbox,
         )

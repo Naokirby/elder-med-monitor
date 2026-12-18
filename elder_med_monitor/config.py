@@ -34,6 +34,10 @@ class DetectorConfig:
     imgsz: int = 640
     device: str = "cpu"
     cache_dir: str = str(PROJECT_ROOT / "cache")   # YOLO-World 設定好類別後的模型存這裡，下次免跑 CLIP
+    # 交叉確認：要發出提醒前，用 YOLO11n 再看一次關鍵影格；同一位置看到明顯不同的食物就不提醒（見 edge/verify.py）
+    cross_check: bool = True
+    cross_check_conf: float = 0.25       # YOLO11n 的偵測信心至少這麼高才採信
+    cross_check_overlap: float = 0.5     # 兩個框重疊（交集 ÷ 較小框）至少這麼多才算同一個物品
 
 
 @dataclass

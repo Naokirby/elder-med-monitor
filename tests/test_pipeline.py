@@ -89,8 +89,15 @@ def test_evaluation_metrics(test_cfg, monkeypatch, capsys):
     assert all(r["pass"] for r in rep["scenarios"])
 
 
-def test_cli_offline(capsys):
-    rc = main(["offline", "--embedder", "hashing", "--no-save-keyframe", "--json-only",
+def _tmp_config(tmp_path) -> str:
+    """通知紀錄寫到暫存資料夾，不要混進 outputs/notifications.jsonl（真實使用的紀錄）。"""
+    p = tmp_path / "cfg.json"
+    p.write_text(json.dumps({"notify": {"jsonl_path": str(tmp_path / "n.jsonl")}}), encoding="utf-8")
+    return str(p)
+
+
+def test_cli_offline(capsys, tmp_path):
+    rc = main(["offline", "--config", _tmp_config(tmp_path), "--embedder", "hashing", "--no-save-keyframe", "--json-only",
                "--meds", "data/medications/elder_003.json", "--items", "啤酒"])
     assert rc == 0
     out = capsys.readouterr().out
@@ -123,13 +130,14 @@ def test_load_profile_errors(tmp_path):
     assert load_profile(p).medications[0].generic == "b"  # 多餘欄位不會讓程式崩潰
 
 
-def test_cli_stdout_is_pure_json(capsys):
-    rc = main(["offline", "--embedder", "hashing", "--no-save-keyframe", "--json-only",
+def test_cli_stdout_is_pure_json(capsys, tmp_path):
+    rc = main(["offline", "--config", _tmp_config(tmp_path), "--embedder", "hashing", "--no-save-keyframe", "--json-only",
                "--meds", "data/medications/elder_002.json", "--items", "綠花椰菜"])
     assert rc == 0
     cap = capsys.readouterr()
     assert json.loads(cap.out)["risk_level"] == "medium"  # stdout 只有 JSON
     assert "通知" in cap.err                              # 提醒訊息在 stderr
+    assert (tmp_path / "n.jsonl").exists()                # 紀錄寫在暫存資料夾
 
 
 def test_cli_missing_meds_file(capsys):

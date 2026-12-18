@@ -17,7 +17,7 @@ import numpy as np
 from .config import SystemConfig
 from .edge.trigger import normalized_distance
 from .schemas import Detection, Person
-from .system import MonitoringSystem, PipelineResult, load_profile
+from .system import MonitoringSystem, PipelineResult, load_profile, make_cross_checker
 
 FONT_CANDIDATES = [
     "C:/Windows/Fonts/msjh.ttc", "C:/Windows/Fonts/msjhbd.ttc", "C:/Windows/Fonts/mingliu.ttc",
@@ -158,6 +158,8 @@ def run_demo(cfg: SystemConfig, meds: str, source: str = "0", mirror: bool = Tru
     system = MonitoringSystem(profile, cfg, retriever=retriever)
     print(f"載入模型中（{cfg.detector.backend} + pose）…")
     analyzer = UltralyticsAnalyzer(cfg.detector)
+    analyzer.warmup()  # 第一次辨識的初始化先做掉
+    system.verifier = make_cross_checker(cfg)  # 要提醒前用 YOLO11n 再確認一次物品
     overlay = Overlay()
 
     is_cam = str(source).isdigit()

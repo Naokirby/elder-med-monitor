@@ -49,6 +49,7 @@ class TriggerEvent:
     detected_medicines: list[str]
     min_distance: float                # 觸發當下手腕到物品的正規化距離
     keyframe: Optional[np.ndarray] = field(default=None, repr=False)
+    bbox: Optional[tuple[float, float, float, float]] = None   # 關鍵影格中該物品的框（交叉確認用）
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)

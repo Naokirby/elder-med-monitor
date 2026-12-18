@@ -85,3 +85,10 @@ def test_yolo_world_class_cache(tmp_path):
     d1 = [(d.label, round(d.confidence, 3)) for d in a1.detect(img)]
     d2 = [(d.label, round(d.confidence, 3)) for d in a2.detect(img)]
     assert d1 == d2
+
+
+def test_warmup_runs_on_blank_frame(coco_analyzer):
+    """暖機：空白畫面跑一次，不會出錯，也不會偵測到人。"""
+    coco_analyzer.warmup()
+    _dets, persons = coco_analyzer.analyze(np.zeros((480, 640, 3), np.uint8))
+    assert persons == []
