@@ -641,7 +641,7 @@ class MonitorApp:
 
             analyzer = UltralyticsAnalyzer(self.cfg.detector)
             self._post("status", ("running", "監測中"))
-            last_id, t_prev = 0, time.perf_counter()
+            last_id, t_prev, det_dt = 0, time.perf_counter(), None
             while not self._stop.is_set():
                 with self._raw_cond:
                     if self._raw_id == last_id:
@@ -654,8 +654,9 @@ class MonitorApp:
                 dets, persons = analyzer.analyze(frame)
                 self._process(frame, dets, persons)
                 now = time.perf_counter()
-                inst = 1.0 / max(now - t_prev, 1e-6)
-                self._det_fps = inst if self._det_fps == 0 else 0.8 * self._det_fps + 0.2 * inst
+                dt = now - t_prev  # 平均「間隔」再取倒數；直接平均瞬間速度會高估
+                det_dt = dt if det_dt is None else 0.8 * det_dt + 0.2 * dt
+                self._det_fps = 1.0 / max(det_dt, 1e-6)
                 t_prev = now
         except Exception as e:  # 顯示在畫面上，不讓程式無聲當掉
             log.exception("辨識執行緒錯誤")
@@ -681,7 +682,7 @@ class MonitorApp:
         """畫面執行緒：讀每一幀、疊上最近的偵測結果、縮放成視窗大小。"""
         import cv2
 
-        fps, t_prev, first = 0.0, time.perf_counter(), True
+        fps, avg_dt, t_prev, first = 0.0, 0.0, time.perf_counter(), True
         try:
             while not self._stop.is_set():
                 t_start = time.perf_counter()
@@ -707,8 +708,9 @@ class MonitorApp:
                 view = cv2.resize(view, size, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
                 view = cv2.cvtColor(view, cv2.COLOR_BGR2RGB)
                 now = time.perf_counter()
-                inst = 1.0 / max(now - t_prev, 1e-6)
-                fps = inst if first else 0.85 * fps + 0.15 * inst
+                dt = now - t_prev
+                avg_dt = dt if first else 0.85 * avg_dt + 0.15 * dt
+                fps = 1.0 / max(avg_dt, 1e-6)
                 t_prev, first = now, False
                 state = FrameState(view, d.targets if d else [], d.wrists if d else 0, d.progress if d else {}, fps,
                                    d.fired if d else [], det_fps)

@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-12-18 16:08:57",
+  "source": "DEMO_20261213_211400_264578_香蕉_f547.jpg",
+  "display_cost": {
+    "input": "640x480",
+    "1440x1080": {
+      "median_ms": 16.5,
+      "p95_ms": 27.3
+    },
+    "960x720": {
+      "median_ms": 4.9,
+      "p95_ms": 10.4
+    }
+  },
+  "app": {
+    "marks_s": {
+      "first_frame": 2.1,
+      "running": 9.2,
+      "first_detection": 14.9,
+      "first_alert": 16.1,
+      "bge_ready": 31.9
+    },
+    "display_fps": {
+      "bge_loading": 11.8,
+      "bge_ready": 13.5
+    },
+    "detections_per_s": {
+      "bge_loading": 3.1,
+      "bge_ready": 4.2
+    },
+    "detection_count": 237
+  }
+}
